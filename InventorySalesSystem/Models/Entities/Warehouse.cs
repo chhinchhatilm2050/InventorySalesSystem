@@ -1,10 +1,20 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace InventorySalesSystem.Models.Entities;
 
 public class Warehouse
 {
     public int WarehouseId { get; set; }
+
+    [Required]
+    [StringLength(30)]
     public string Code { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(120)]
     public string Name { get; set; } = string.Empty;
+
+    [StringLength(255)]
     public string? Location { get; set; }
     public bool IsActive { get; set; } = true;
 
