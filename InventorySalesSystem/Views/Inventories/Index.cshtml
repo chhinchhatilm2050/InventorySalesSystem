@@ -1,0 +1,84 @@
+@model InventorySalesSystem.Models.ViewModels.InventoryIndexViewModel
+@{
+    ViewData["Title"] = "Inventory";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Inventory</h1>
+    <a class="btn btn-primary" asp-action="Adjust">Adjust Stock</a>
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-4 col-md-3">
+        <label class="form-label mb-1" for="warehouseId">Warehouse</label>
+        <select id="warehouseId" name="warehouseId" class="form-select" asp-items="Model.Warehouses">
+            <option value="">All warehouses</option>
+        </select>
+    </div>
+    <div class="col-sm-5 col-md-4">
+        <label class="form-label mb-1" for="productId">Product</label>
+        <select id="productId" name="productId" class="form-select" asp-items="Model.Products">
+            <option value="">All products</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="lowStockOnly" name="lowStockOnly" value="true" @(Model.LowStockOnly ? "checked" : "") />
+            <label class="form-check-label" for="lowStockOnly">Low stock only</label>
+        </div>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filter</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Warehouse</th>
+                <th class="text-end">On Hand</th>
+                <th class="text-end">Reorder Lvl</th>
+                <th>Status</th>
+                <th>Updated</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Items.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No inventory records found.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var item in Model.Items)
+                {
+                    var reorder = item.Product?.ReorderLevel ?? 0;
+                    var low = item.QuantityOnHand <= reorder;
+                    <tr class="@(low ? "table-warning" : "")">
+                        <td>@(item.Product?.Name ?? "—")</td>
+                        <td>@(item.Product?.Sku ?? "—")</td>
+                        <td>@(item.Warehouse?.Name ?? "—")</td>
+                        <td class="text-end">@item.QuantityOnHand</td>
+                        <td class="text-end">@reorder</td>
+                        <td>
+                            @if (low)
+                            {
+                                <span class="badge bg-warning text-dark">Low Stock</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">In Stock</span>
+                            }
+                        </td>
+                        <td>@item.UpdatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

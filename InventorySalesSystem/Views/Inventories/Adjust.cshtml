@@ -1,0 +1,53 @@
+@model InventorySalesSystem.Models.ViewModels.StockAdjustViewModel
+@{
+    ViewData["Title"] = "Adjust Stock";
+}
+
+<h1 class="h3 mb-3">Adjust Stock</h1>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="alert alert-light border">
+            Enter a positive number to receive stock or a negative number to remove stock. Each adjustment is logged in the inventory movements audit trail.
+        </div>
+
+        <form asp-action="Adjust" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="ProductId" class="form-label"></label>
+                <select asp-for="ProductId" asp-items="Model.Products" class="form-select">
+                    <option value="">— Select product —</option>
+                </select>
+                <span asp-validation-for="ProductId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="WarehouseId" class="form-label"></label>
+                <select asp-for="WarehouseId" asp-items="Model.Warehouses" class="form-select">
+                    <option value="">— Select warehouse —</option>
+                </select>
+                <span asp-validation-for="WarehouseId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="QuantityDelta" class="form-label"></label>
+                <input asp-for="QuantityDelta" type="number" step="1" class="form-control" placeholder="e.g. 10 or -5" />
+                <span asp-validation-for="QuantityDelta" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Reason for adjustment (optional)"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Adjustment</button>
+            <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
