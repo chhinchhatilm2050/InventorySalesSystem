@@ -40,7 +40,7 @@ public class WarehouseService : IWarehouseService
         _db.Warehouses.Add(warehouse);
         await _db.SaveChangesAsync();
     }
-
+ 
     public async Task UpdateAsync(Warehouse warehouse)
     {
         _db.Warehouses.Update(warehouse);
