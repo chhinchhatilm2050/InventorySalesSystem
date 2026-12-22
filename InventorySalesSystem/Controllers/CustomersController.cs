@@ -1,9 +1,10 @@
-using InventorySalesSystem.Models.Entities;
+﻿using InventorySalesSystem.Models.Entities;
 using InventorySalesSystem.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventorySalesSystem.Controllers;
 
+[Microsoft.AspNetCore.Authorization.Authorize(Roles = "ShopOwner,Staff")]
 public class CustomersController : Controller
 {
     private readonly ICustomerService _service;
@@ -35,6 +36,13 @@ public class CustomersController : Controller
     public async Task<IActionResult> Edit(int id)
     {
         var customer = await _service.GetByIdAsync(id);
+        if (customer is null) return NotFound();
+        return View(customer);
+    }
+
+    public async Task<IActionResult> Details(int id)
+    {
+        var customer = await _service.GetDetailsAsync(id);
         if (customer is null) return NotFound();
         return View(customer);
     }
@@ -74,3 +82,4 @@ public class CustomersController : Controller
         return RedirectToAction(nameof(Index));
     }
 }
+

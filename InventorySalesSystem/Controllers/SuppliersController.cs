@@ -1,9 +1,10 @@
-using InventorySalesSystem.Models.Entities;
+﻿using InventorySalesSystem.Models.Entities;
 using InventorySalesSystem.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventorySalesSystem.Controllers;
 
+[Microsoft.AspNetCore.Authorization.Authorize(Roles = "ShopOwner,Staff")]
 public class SuppliersController : Controller
 {
     private readonly ISupplierService _service;
@@ -74,3 +75,4 @@ public class SuppliersController : Controller
         return RedirectToAction(nameof(Index));
     }
 }
+

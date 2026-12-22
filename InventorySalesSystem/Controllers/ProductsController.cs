@@ -1,11 +1,13 @@
 using InventorySalesSystem.Models.Entities;
 using InventorySalesSystem.Models.ViewModels;
 using InventorySalesSystem.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace InventorySalesSystem.Controllers;
 
+[Authorize(Roles = "ShopOwner,Staff")]
 public class ProductsController : Controller
 {
     private readonly IProductService _service;
@@ -53,6 +55,16 @@ public class ProductsController : Controller
         if (!string.IsNullOrWhiteSpace(vm.Sku) && await _service.SkuExistsAsync(vm.Sku))
         {
             ModelState.AddModelError(nameof(ProductViewModel.Sku), "A product with this SKU already exists.");
+        }
+
+        if (!await _service.CategoryBelongsToShopAsync(vm.CategoryId))
+        {
+            ModelState.AddModelError(nameof(ProductViewModel.CategoryId), "Invalid category.");
+        }
+
+        if (vm.SupplierId.HasValue && !await _service.SupplierBelongsToShopAsync(vm.SupplierId.Value))
+        {
+            ModelState.AddModelError(nameof(ProductViewModel.SupplierId), "Invalid supplier.");
         }
 
         if (!ModelState.IsValid)
@@ -114,6 +126,16 @@ public class ProductsController : Controller
         if (!string.IsNullOrWhiteSpace(vm.Sku) && await _service.SkuExistsAsync(vm.Sku, id))
         {
             ModelState.AddModelError(nameof(ProductViewModel.Sku), "A product with this SKU already exists.");
+        }
+
+        if (!await _service.CategoryBelongsToShopAsync(vm.CategoryId))
+        {
+            ModelState.AddModelError(nameof(ProductViewModel.CategoryId), "Invalid category.");
+        }
+
+        if (vm.SupplierId.HasValue && !await _service.SupplierBelongsToShopAsync(vm.SupplierId.Value))
+        {
+            ModelState.AddModelError(nameof(ProductViewModel.SupplierId), "Invalid supplier.");
         }
 
         if (!ModelState.IsValid)

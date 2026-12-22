@@ -5,6 +5,7 @@ namespace InventorySalesSystem.Models.Entities;
 public class Customer
 {
     public int CustomerId { get; set; }
+    public int ShopId { get; set; }
 
     [Required]
     [StringLength(150)]
@@ -21,6 +22,7 @@ public class Customer
     public string? Address { get; set; }
     public bool IsActive { get; set; } = true;
 
+    public Shop? Shop { get; set; }
     public ICollection<Order> Orders { get; set; } = new List<Order>();
     public ICollection<Sale> Sales { get; set; } = new List<Sale>();
 }

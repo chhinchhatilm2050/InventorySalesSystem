@@ -1,0 +1,56 @@
+@model InventorySalesSystem.Models.ViewModels.ShopUserViewModel
+@{
+    ViewData["Title"] = "Create User";
+    var shops = (List<InventorySalesSystem.Models.ViewModels.ShopViewModel>?)ViewBag.Shops ?? new List<InventorySalesSystem.Models.ViewModels.ShopViewModel>();
+}
+
+<h1 class="h4 mb-3">Create Shop User</h1>
+
+<form asp-area="Admin" asp-controller="Users" asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+    <div class="card">
+        <div class="card-body row g-3">
+            <div class="col-md-6">
+                <label asp-for="ShopId" class="form-label">Shop</label>
+                <select asp-for="ShopId" class="form-select" asp-items="@(new SelectList(shops, nameof(InventorySalesSystem.Models.ViewModels.ShopViewModel.ShopId), nameof(InventorySalesSystem.Models.ViewModels.ShopViewModel.Name)))">
+                    <option value="">-- Select Shop --</option>
+                </select>
+                <span asp-validation-for="ShopId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Role" class="form-label"></label>
+                <select asp-for="Role" class="form-select">
+                    <option value="ShopOwner">ShopOwner</option>
+                    <option value="Staff">Staff</option>
+                </select>
+                <span asp-validation-for="Role" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">Create</button>
+        <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

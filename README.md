@@ -1,121 +1,113 @@
-# InventorySalesSystem
+﻿# InventorySalesSystem
 
-InventorySalesSystem is an ASP.NET Core MVC web app for managing inventory, stock movement, and sales-related master data. It is built on top of an existing SQL Server database (`InventorySalesSystem`) with 13 tables.
+ASP.NET Core MVC multi-shop inventory and sales system using SQL Server (`InventorySalesSystem`).
 
-## Features
+## Requirements (What You Need)
 
-### Implemented now
-
-- **Dashboard page**: basic home page (starter layout).
-- **Master data management (CRUD/listing)**
-  - Categories: list, create, edit, activate/deactivate.
-  - Warehouses: list, create, edit, activate/deactivate.
-  - Suppliers: list, create, edit, activate/deactivate.
-  - Customers: list, create, edit/details flow.
-  - Products: list with search/category filter, create, edit, details, SKU uniqueness check.
-- **Inventory management**
-  - Inventory list by product and warehouse.
-  - Filters for warehouse/product and low-stock-only view.
-  - Manual stock adjustment (`/Inventories/Adjust`) that updates inventory quantity and logs an `ADJUSTMENT` movement in a database transaction.
-- **Inventory movement audit log**
-  - Read-only movement history (`/InventoryMovements`) with filters by product, warehouse, movement type, and date range.
-- **System feedback**
-  - Validation messages on forms.
-  - Success/error alert messages after actions.
-
-### Planned (per project plan)
-
-- Purchases (supplier restock) with line items and "Complete Purchase" stock-in flow.
-- Orders (customer orders) with line items and cancel/convert workflow.
-- Sales (direct sale and order-to-sale conversion) with stock checks, stock deduction, and printable details.
-- Dashboard KPIs (total products, low stock, today's sales, pending orders) and recent movements summary.
-- Authentication and roles (future phase).
-
-## Technology Used
-
-- **.NET 8** (`net8.0`)
-- **ASP.NET Core MVC** (Controllers + Views)
-- **Entity Framework Core 8** with SQL Server provider (`Microsoft.EntityFrameworkCore.SqlServer`)
-- **SQL Server Express** (local database)
-- **Bootstrap / jQuery** (included via `wwwroot/lib`)
-- **Razor Views** for UI
-
-## Project Structure
-
-```text
-InventorySalesSystem/
-  Controllers/      # MVC controllers (Categories, Products, Inventories, etc.)
-  Data/             # AppDbContext (EF Core mapping)
-  Models/
-    Entities/       # Entity classes mapped to existing DB tables
-    ViewModels/     # View-specific models
-  Services/         # Business/data logic (service layer)
-  Views/            # Razor views
-  wwwroot/          # Static files (css/js/lib)
-  Program.cs        # App startup, DI, routing, DB health check
-  appsettings.json  # Connection string and app settings
-```
-
-## Database
-
-This project is designed to work with an existing SQL Server database named `InventorySalesSystem` (13 tables).  
-The EF Core models are mapped to the existing schema (do not drop/recreate the existing tables).
-
-Main table groups:
-
-- **Master data:** `Categories`, `Suppliers`, `Warehouses`, `Customers`, `Products`
-- **Inventory:** `Inventories`, `InventoryMovements`
-- **Transactions (planned flows):** `Purchases`, `PurchaseDetails`, `Orders`, `OrderDetails`, `Sales`, `SaleDetails`
+- **.NET 8 SDK** installed.
+- **SQL Server / SQL Server Express** running.
+- A SQL Server database named **`InventorySalesSystem`** with the required tables.
+- Correct connection string in `InventorySalesSystem/appsettings.json` (`ConnectionStrings:DefaultConnection`).
+- Existing/seeded login accounts in the `Users` table:
+  - **DeveloperAdmin** user (`Role = DeveloperAdmin`, `ShopId = NULL`)
+  - **ShopOwner** or **Staff** user (`Role = ShopOwner` or `Staff`, `ShopId = <existing ShopId>`)
+- User passwords must be stored as **ASP.NET Core Identity `PasswordHasher<User>`** hashes.
+- At least one active shop in `Shops` for shop users.
+- For current code, DB schema must match the app (multi-shop `ShopId` fields on shop-scoped tables). Do not drop existing data; align schema/migrate carefully.
 
 ## How to Run
-
-### Prerequisites
-
-- .NET 8 SDK installed
-- SQL Server Express running locally
-- Existing `InventorySalesSystem` database available on SQL Server
-
-### 1. Configure connection string
-
-Check `InventorySalesSystem/appsettings.json`:
-
-```json
-"ConnectionStrings": {
-  "DefaultConnection": "Server=,Port;Database=;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"
-}
-```
-
-Update the server/credentials if your local SQL Server setup is different.
-
-### 2. Restore and run
-
-From the repository root:
 
 ```powershell
 dotnet restore .\InventorySalesSystem.slnx
 dotnet run --project .\InventorySalesSystem\InventorySalesSystem.csproj
 ```
 
-Then open the local URL shown in the terminal (for example `http://localhost:5xxx`).
+Open the URL shown in terminal (example: `http://localhost:5xxx`).
 
-## How to Use (Current Modules)
+## System Features & How to Use
 
-1. **Start at Home**
-   - Open the app and use the top navigation.
+### 1. Login / Logout
+- Open `/Account/Login`.
+- Enter email and password.
+- After login:
+  - `DeveloperAdmin` -> redirected to `/Admin` (Developer dashboard)
+  - `ShopOwner` / `Staff` -> redirected to `/` (Shop dashboard)
+- Use **Logout** from the top menu to sign out.
 
-2. **Set up master data first** (recommended order)
-   - Create `Categories`
-   - Create `Warehouses`
-   - Create `Suppliers`
-   - Create `Customers`
-   - Create `Products` (select Category/Supplier, set SKU, price, reorder level)
+### 2. Developer Admin Features (Platform)
+> Role required: `DeveloperAdmin`
 
-3. **Manage stock**
-   - Go to `Inventories` to view stock by product and warehouse.
-   - Use filters to find a specific product/warehouse or show low-stock items only.
-   - Use `Inventories > Adjust` to manually increase/decrease stock.
-   - Add notes when adjusting stock for better audit tracking.
+#### Dashboard (`/Admin`)
+- View platform summary: total shops, active/inactive shops, user counts.
+- Use quick links to manage shops and users.
 
-4. **Review stock history**
-   - Go to `InventoryMovements` to see the audit log.
-   - Filter by product, warehouse, movement type, or date range.
+#### Shops Management (`/Admin/Shops`)
+- **Create shop**: add shop name/phone/address and set active status.
+- **Create initial owner (optional)**: when creating a shop, fill owner name/email/password to create a `ShopOwner` account.
+- **Edit shop**: update shop profile.
+- **Activate/Deactivate shop**: toggle shop status.
+- **View shop users**: open the shop’s user list.
+
+#### Users Management (`/Admin/Users`)
+- **Create user**: select shop, role (`ShopOwner`/`Staff`), name, email, password.
+- **Activate/Deactivate user**: enable/disable login access.
+
+### 3. Shopkeeper Features (Shop Operations)
+> Roles required: `ShopOwner` or `Staff`  
+> Data is automatically scoped to your own `ShopId` (from login session).
+
+#### Master Setup
+- **Categories** (`/Categories`): create/edit/toggle active categories (name must be unique in the same shop).
+- **Warehouses** (`/Warehouses`): create/edit/toggle active warehouses (code must be unique in the same shop).
+- **Suppliers** (`/Suppliers`): create/edit/toggle active suppliers.
+- **Customers** (`/Customers`): create/edit/view customer details (includes order/sale history).
+- **Products** (`/Products`): create/edit/view details/toggle active products.
+  - SKU must be unique in the same shop.
+  - Category/Supplier must belong to the same shop.
+  - Use search/category filter on product list.
+
+#### Inventory
+- **Stock View** (`/Inventories`): view stock by product and warehouse.
+  - Filter by warehouse/product.
+  - Use low-stock filter to see items at/below reorder level.
+- **Adjust Stock** (`/Inventories/Adjust`): manually add/reduce stock.
+  - Select product, warehouse, quantity change (+/-), and notes.
+  - System updates inventory and records an `ADJUSTMENT` movement in one transaction.
+  - Negative resulting stock is blocked.
+- **Stock Movements** (`/InventoryMovements`): view read-only audit log.
+  - Filter by product, warehouse, movement type, and date range.
+
+#### Purchases (Stock In)
+- **Purchases List** (`/Purchases`): view purchases and status.
+- **Create Purchase** (`/Purchases/Create`):
+  - Select supplier and warehouse.
+  - Add one or more product lines (quantity, unit cost).
+  - Save as pending purchase.
+- **Purchase Details / Complete** (`/Purchases/Details/{id}`):
+  - Review purchase lines and totals.
+  - Click **Complete Purchase** to:
+    - mark purchase as `Completed`
+    - increase inventory stock in the selected warehouse
+    - create `PURCHASE` inventory movement records
+  - Completion runs in a database transaction.
+
+## Order & Salse Flow
+
+- **Orders (Shopkeeper)**
+  - `/Orders` list, create, details, cancel (scoped to current shop).
+  - Customer order with dynamic line items and status flow (`Pending`, `Confirmed`, `Completed`, `Cancelled`).
+- **Sales (Shopkeeper)**
+  - `/Sales` list, create direct sale, details/printable receipt (scoped to current shop).
+  - Walk-in/customer sale with warehouse, line items, discount.
+  - Stock validation, inventory deduction, and `SALE` movement logging in a transaction.
+- **Order to Sale Conversion**
+  - Convert from `/Orders/Details/{id}` by selecting a fulfilling warehouse.
+  - Create sale + sale details linked to order, deduct stock, log movements, mark order `Completed`.
+- **Shop Dashboard & Final Polish**
+  - Shop dashboard KPI cards (total products, low stock, today's sales, pending orders).
+  - Recent stock movements summary on dashboard.
+  - Final role-based navigation polish and end-to-end verification.
+
+## Notes
+
+- Use the UI and SQL checks in DBeaver on the `InventorySalesSystem` database for verification.

@@ -1,10 +1,11 @@
-using InventorySalesSystem.Models.ViewModels;
+﻿using InventorySalesSystem.Models.ViewModels;
 using InventorySalesSystem.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace InventorySalesSystem.Controllers;
 
+[Microsoft.AspNetCore.Authorization.Authorize(Roles = "ShopOwner,Staff")]
 public class InventoryMovementsController : Controller
 {
     private readonly IInventoryMovementService _service;
@@ -34,3 +35,4 @@ public class InventoryMovementsController : Controller
         return View(vm);
     }
 }
+

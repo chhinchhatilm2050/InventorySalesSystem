@@ -15,15 +15,22 @@ public interface IInventoryService
 public class InventoryService : IInventoryService
 {
     private readonly AppDbContext _db;
+    private readonly ICurrentShopService _currentShop;
 
-    public InventoryService(AppDbContext db) => _db = db;
+    public InventoryService(AppDbContext db, ICurrentShopService currentShop)
+    {
+        _db = db;
+        _currentShop = currentShop;
+    }
+
+    private int CurrentShopId => _currentShop.ShopId ?? throw new InvalidOperationException("No active shop in current session.");
 
     public Task<List<Inventory>> GetAllAsync(int? warehouseId = null, int? productId = null, bool lowStockOnly = false)
     {
         var query = _db.Inventories
             .Include(i => i.Product)
             .Include(i => i.Warehouse)
-            .AsQueryable();
+            .Where(i => i.ShopId == CurrentShopId);
 
         if (warehouseId.HasValue)
         {
@@ -47,10 +54,10 @@ public class InventoryService : IInventoryService
     }
 
     public Task<List<Warehouse>> GetWarehousesAsync() =>
-        _db.Warehouses.OrderBy(w => w.Name).ToListAsync();
+        _db.Warehouses.Where(w => w.ShopId == CurrentShopId).OrderBy(w => w.Name).ToListAsync();
 
     public Task<List<Product>> GetProductsAsync() =>
-        _db.Products.OrderBy(p => p.Name).ToListAsync();
+        _db.Products.Where(p => p.ShopId == CurrentShopId).OrderBy(p => p.Name).ToListAsync();
 
     public async Task<(bool Success, string? Error)> AdjustStockAsync(int productId, int warehouseId, int quantityDelta, string? notes)
     {
@@ -59,22 +66,23 @@ public class InventoryService : IInventoryService
             return (false, "Quantity change cannot be zero.");
         }
 
-        var productExists = await _db.Products.AnyAsync(p => p.ProductId == productId);
+        var productExists = await _db.Products.AnyAsync(p => p.ProductId == productId && p.ShopId == CurrentShopId);
         if (!productExists) return (false, "Product not found.");
 
-        var warehouseExists = await _db.Warehouses.AnyAsync(w => w.WarehouseId == warehouseId);
+        var warehouseExists = await _db.Warehouses.AnyAsync(w => w.WarehouseId == warehouseId && w.ShopId == CurrentShopId);
         if (!warehouseExists) return (false, "Warehouse not found.");
 
         await using var tx = await _db.Database.BeginTransactionAsync();
         try
         {
             var inventory = await _db.Inventories
-                .FirstOrDefaultAsync(i => i.ProductId == productId && i.WarehouseId == warehouseId);
+                .FirstOrDefaultAsync(i => i.ShopId == CurrentShopId && i.ProductId == productId && i.WarehouseId == warehouseId);
 
             if (inventory is null)
             {
                 inventory = new Inventory
                 {
+                    ShopId = CurrentShopId,
                     ProductId = productId,
                     WarehouseId = warehouseId,
                     QuantityOnHand = 0,
@@ -96,6 +104,7 @@ public class InventoryService : IInventoryService
 
             _db.InventoryMovements.Add(new InventoryMovement
             {
+                ShopId = CurrentShopId,
                 ProductId = productId,
                 WarehouseId = warehouseId,
                 MovementType = "ADJUSTMENT",

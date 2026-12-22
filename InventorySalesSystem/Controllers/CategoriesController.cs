@@ -1,9 +1,11 @@
 using InventorySalesSystem.Models.Entities;
 using InventorySalesSystem.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventorySalesSystem.Controllers;
 
+[Authorize(Roles = "ShopOwner,Staff")]
 public class CategoriesController : Controller
 {
     private readonly ICategoryService _service;

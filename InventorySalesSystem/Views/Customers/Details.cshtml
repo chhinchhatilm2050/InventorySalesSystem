@@ -1,0 +1,69 @@
+﻿@model InventorySalesSystem.Models.Entities.Customer
+@{
+    ViewData["Title"] = "Customer Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Customer Details</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Full Name</dt>
+            <dd class="col-sm-9">@Model.FullName</dd>
+            <dt class="col-sm-3">Phone</dt>
+            <dd class="col-sm-9">@(Model.Phone ?? "-")</dd>
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">@(Model.Email ?? "-")</dd>
+            <dt class="col-sm-3">Address</dt>
+            <dd class="col-sm-9">@(Model.Address ?? "-")</dd>
+            <dt class="col-sm-3">Status</dt>
+            <dd class="col-sm-9">@(Model.IsActive ? "Active" : "Inactive")</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Orders</div>
+            <div class="card-body">
+                @if (!Model.Orders.Any())
+                {
+                    <div class="text-muted">No orders.</div>
+                }
+                else
+                {
+                    <ul class="mb-0">
+                        @foreach (var o in Model.Orders.OrderByDescending(x => x.OrderDate).Take(10))
+                        {
+                            <li>#@o.OrderId - @o.OrderDate.ToString("yyyy-MM-dd") - @o.Status - @o.TotalAmount.ToString("N2")</li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Sales</div>
+            <div class="card-body">
+                @if (!Model.Sales.Any())
+                {
+                    <div class="text-muted">No sales.</div>
+                }
+                else
+                {
+                    <ul class="mb-0">
+                        @foreach (var s in Model.Sales.OrderByDescending(x => x.SaleDate).Take(10))
+                        {
+                            <li>#@s.SaleId - @s.SaleDate.ToString("yyyy-MM-dd") - @s.Status - @s.TotalAmount.ToString("N2")</li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

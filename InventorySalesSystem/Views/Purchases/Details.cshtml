@@ -1,0 +1,119 @@
+﻿@model InventorySalesSystem.Models.Entities.Purchase
+@{
+    ViewData["Title"] = $"Purchase #{Model.PurchaseId}";
+    var isPending = Model.Status == "Pending";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Purchase #@Model.PurchaseId</h1>
+    <div class="d-flex gap-2">
+        @if (isPending)
+        {
+            <form asp-action="Complete" asp-route-id="@Model.PurchaseId" method="post" class="d-inline" onsubmit="return confirm('Complete this purchase? This will add stock to the warehouse and cannot be undone.');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-success">Complete Purchase</button>
+            </form>
+        }
+        <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">Purchase Info</div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Supplier</dt>
+                    <dd class="col-sm-8">@(Model.Supplier?.Name ?? "-")</dd>
+
+                    <dt class="col-sm-4">Warehouse</dt>
+                    <dd class="col-sm-8">@(Model.Warehouse != null ? $"{Model.Warehouse.Code} - {Model.Warehouse.Name}" : "-")</dd>
+
+                    <dt class="col-sm-4">Purchase Date</dt>
+                    <dd class="col-sm-8">@Model.PurchaseDate.ToLocalTime().ToString("yyyy-MM-dd")</dd>
+                </dl>
+            </div>
+            <div class="col-md-6">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        @switch (Model.Status)
+                        {
+                            case "Completed":
+                                <span class="badge bg-success">Completed</span>
+                                break;
+                            case "Cancelled":
+                                <span class="badge bg-secondary">Cancelled</span>
+                                break;
+                            default:
+                                <span class="badge bg-warning text-dark">Pending</span>
+                                break;
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">Total Amount</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.TotalAmount.ToString("C2")</dd>
+                </dl>
+            </div>
+        </div>
+        @if (isPending)
+        {
+            <div class="alert alert-info mt-3 mb-0">
+                This purchase is <strong>Pending</strong>. Click <strong>Complete Purchase</strong> to receive stock into <strong>@(Model.Warehouse?.Name ?? "the selected warehouse")</strong> and log a PURCHASE movement.
+            </div>
+        }
+        else if (Model.Status == "Completed")
+        {
+            <div class="alert alert-success mt-3 mb-0">
+                This purchase is <strong>Completed</strong>. Stock has been added and movements have been logged.
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Line Items</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th class="text-end">Qty</th>
+                        <th class="text-end">Unit Cost</th>
+                        <th class="text-end">Line Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.PurchaseDetails == null || !Model.PurchaseDetails.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No line items.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var line in Model.PurchaseDetails)
+                        {
+                            <tr>
+                                <td>@(line.Product?.Name ?? "-")</td>
+                                <td>@(line.Product?.Sku ?? "-")</td>
+                                <td class="text-end">@line.Quantity</td>
+                                <td class="text-end">@line.UnitCost.ToString("C2")</td>
+                                <td class="text-end">@line.LineTotal.ToString("C2")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="4" class="text-end">Total</th>
+                        <th class="text-end">@Model.TotalAmount.ToString("C2")</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

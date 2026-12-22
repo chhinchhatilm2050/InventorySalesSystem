@@ -9,6 +9,8 @@ public class AppDbContext : DbContext
     {
     }
 
+    public DbSet<Shop> Shops => Set<Shop>();
+    public DbSet<User> Users => Set<User>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();
@@ -27,6 +29,8 @@ public class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        ConfigureShops(modelBuilder);
+        ConfigureUsers(modelBuilder);
         ConfigureCategories(modelBuilder);
         ConfigureSuppliers(modelBuilder);
         ConfigureWarehouses(modelBuilder);
@@ -42,6 +46,40 @@ public class AppDbContext : DbContext
         ConfigureSaleDetails(modelBuilder);
     }
 
+    private static void ConfigureShops(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<Shop>();
+        entity.ToTable("Shops");
+        entity.HasKey(e => e.ShopId);
+
+        entity.Property(e => e.Name).HasMaxLength(150).IsRequired();
+        entity.Property(e => e.Phone).HasMaxLength(30);
+        entity.Property(e => e.Address).HasMaxLength(255);
+        entity.Property(e => e.IsActive).HasDefaultValue(true);
+        entity.Property(e => e.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+    }
+
+    private static void ConfigureUsers(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<User>();
+        entity.ToTable("Users");
+        entity.HasKey(e => e.UserId);
+
+        entity.Property(e => e.FullName).HasMaxLength(150).IsRequired();
+        entity.Property(e => e.Email).HasMaxLength(150).IsRequired();
+        entity.Property(e => e.PasswordHash).HasMaxLength(255).IsRequired();
+        entity.Property(e => e.Role).HasMaxLength(30).IsRequired();
+        entity.Property(e => e.IsActive).HasDefaultValue(true);
+        entity.Property(e => e.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+
+        entity.HasIndex(e => e.Email).IsUnique();
+
+        entity.HasOne(e => e.Shop)
+            .WithMany(s => s.Users)
+            .HasForeignKey(e => e.ShopId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+
     private static void ConfigureCategories(ModelBuilder modelBuilder)
     {
         var entity = modelBuilder.Entity<Category>();
@@ -54,7 +92,12 @@ public class AppDbContext : DbContext
         entity.Property(e => e.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
         entity.Property(e => e.UpdatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
 
-        entity.HasIndex(e => e.Name).IsUnique();
+        entity.HasIndex(e => new { e.ShopId, e.Name }).IsUnique();
+
+        entity.HasOne(e => e.Shop)
+            .WithMany()
+            .HasForeignKey(e => e.ShopId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 
     private static void ConfigureSuppliers(ModelBuilder modelBuilder)
@@ -68,6 +111,11 @@ public class AppDbContext : DbContext
         entity.Property(e => e.Email).HasMaxLength(150);
         entity.Property(e => e.Address).HasMaxLength(255);
         entity.Property(e => e.IsActive).HasDefaultValue(true);
+
+        entity.HasOne(e => e.Shop)
+            .WithMany()
+            .HasForeignKey(e => e.ShopId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 
     private static void ConfigureWarehouses(ModelBuilder modelBuilder)
@@ -81,7 +129,12 @@ public class AppDbContext : DbContext
         entity.Property(e => e.Location).HasMaxLength(255);
         entity.Property(e => e.IsActive).HasDefaultValue(true);
 
-        entity.HasIndex(e => e.Code).IsUnique();
+        entity.HasIndex(e => new { e.ShopId, e.Code }).IsUnique();
+
+        entity.HasOne(e => e.Shop)
+            .WithMany()
+            .HasForeignKey(e => e.ShopId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 
     private static void ConfigureCustomers(ModelBuilder modelBuilder)
@@ -95,6 +148,11 @@ public class AppDbContext : DbContext
         entity.Property(e => e.Email).HasMaxLength(150);
         entity.Property(e => e.Address).HasMaxLength(255);
         entity.Property(e => e.IsActive).HasDefaultValue(true);
+
+        entity.HasOne(e => e.Shop)
+            .WithMany()
+            .HasForeignKey(e => e.ShopId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 
     private static void ConfigureProducts(ModelBuilder modelBuilder)
@@ -116,7 +174,12 @@ public class AppDbContext : DbContext
         entity.Property(e => e.IsActive).HasDefaultValue(true);
         entity.Property(e => e.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
 
-        entity.HasIndex(e => e.Sku).IsUnique();
+        entity.HasIndex(e => new { e.ShopId, e.Sku }).IsUnique();
+
+        entity.HasOne(e => e.Shop)
+            .WithMany()
+            .HasForeignKey(e => e.ShopId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         entity.HasOne(e => e.Category)
             .WithMany(c => c.Products)
@@ -141,6 +204,11 @@ public class AppDbContext : DbContext
 
         entity.HasIndex(e => new { e.ProductId, e.WarehouseId }).IsUnique();
 
+        entity.HasOne(e => e.Shop)
+            .WithMany()
+            .HasForeignKey(e => e.ShopId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         entity.HasOne(e => e.Product)
             .WithMany(p => p.Inventories)
             .HasForeignKey(e => e.ProductId)
@@ -162,6 +230,11 @@ public class AppDbContext : DbContext
         entity.Property(e => e.ReferenceType).HasMaxLength(30);
         entity.Property(e => e.Notes).HasMaxLength(255);
         entity.Property(e => e.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+
+        entity.HasOne(e => e.Shop)
+            .WithMany()
+            .HasForeignKey(e => e.ShopId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         entity.HasOne(e => e.Product)
             .WithMany(p => p.InventoryMovements)
@@ -186,6 +259,11 @@ public class AppDbContext : DbContext
         entity.Property(e => e.PurchaseDate).HasDefaultValueSql("SYSUTCDATETIME()");
         entity.Property(e => e.Status).HasMaxLength(20).IsRequired();
         entity.Property(e => e.TotalAmount).HasPrecision(18, 2).HasDefaultValue(0m);
+
+        entity.HasOne(e => e.Shop)
+            .WithMany()
+            .HasForeignKey(e => e.ShopId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         entity.HasOne(e => e.Supplier)
             .WithMany(s => s.Purchases)

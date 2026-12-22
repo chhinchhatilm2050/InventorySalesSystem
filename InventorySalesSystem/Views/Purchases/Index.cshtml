@@ -1,0 +1,79 @@
+﻿@model InventorySalesSystem.Models.ViewModels.PurchaseIndexViewModel
+@{
+    ViewData["Title"] = "Purchases";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Purchases</h1>
+    <a class="btn btn-primary" asp-action="Create">New Purchase</a>
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-4 col-md-3">
+        <label class="form-label mb-1" for="status">Status</label>
+        <select id="status" name="status" class="form-select">
+            <option value="">All statuses</option>
+            <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
+            <option value="Completed" selected="@(Model.Status == "Completed")">Completed</option>
+            <option value="Cancelled" selected="@(Model.Status == "Cancelled")">Cancelled</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filter</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Supplier</th>
+                <th>Warehouse</th>
+                <th>Status</th>
+                <th class="text-end">Total</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Purchases.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No purchases found.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var p in Model.Purchases)
+                {
+                    <tr>
+                        <td>@p.PurchaseId</td>
+                        <td>@p.PurchaseDate.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                        <td>@(p.Supplier?.Name ?? "-")</td>
+                        <td>@(p.Warehouse?.Name ?? "-")</td>
+                        <td>
+                            @switch (p.Status)
+                            {
+                                case "Completed":
+                                    <span class="badge bg-success">Completed</span>
+                                    break;
+                                case "Cancelled":
+                                    <span class="badge bg-secondary">Cancelled</span>
+                                    break;
+                                default:
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                    break;
+                            }
+                        </td>
+                        <td class="text-end">@p.TotalAmount.ToString("C2")</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@p.PurchaseId">Details</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

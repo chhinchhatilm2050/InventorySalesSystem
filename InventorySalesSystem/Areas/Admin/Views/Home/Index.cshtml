@@ -1,0 +1,83 @@
+﻿@{
+    ViewData["Title"] = "Platform Overview";
+}
+
+<h1 class="h4 mb-3">Platform Overview</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-bg-primary">
+            <div class="card-body">
+                <div class="small">Total Shops</div>
+                <div class="h3 mb-0">@ViewBag.TotalShops</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <div class="small">Active Shops</div>
+                <div class="h3 mb-0">@ViewBag.ActiveShops</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-secondary">
+            <div class="card-body">
+                <div class="small">Inactive Shops</div>
+                <div class="h3 mb-0">@ViewBag.InactiveShops</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-dark">
+            <div class="card-body">
+                <div class="small">Total Users</div>
+                <div class="h3 mb-0">@ViewBag.TotalUsers</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex gap-2 mb-3">
+    <a asp-area="Admin" asp-controller="Shops" asp-action="Index" class="btn btn-primary btn-sm">Manage Shops</a>
+    <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="btn btn-outline-primary btn-sm">Manage Users</a>
+</div>
+
+<div class="card">
+    <div class="card-header">Shops</div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Users</th>
+                    <th>Status</th>
+                    <th class="text-end">Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var shop in (List<InventorySalesSystem.Models.ViewModels.ShopViewModel>)ViewBag.Shops)
+                {
+                    <tr>
+                        <td>@shop.Name</td>
+                        <td>@shop.Phone</td>
+                        <td class="text-end">@shop.UserCount</td>
+                        <td>
+                            @if (shop.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td class="text-end">@shop.CreatedAt.ToString("yyyy-MM-dd")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

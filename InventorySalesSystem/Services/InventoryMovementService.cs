@@ -21,8 +21,15 @@ public interface IInventoryMovementService
 public class InventoryMovementService : IInventoryMovementService
 {
     private readonly AppDbContext _db;
+    private readonly ICurrentShopService _currentShop;
 
-    public InventoryMovementService(AppDbContext db) => _db = db;
+    public InventoryMovementService(AppDbContext db, ICurrentShopService currentShop)
+    {
+        _db = db;
+        _currentShop = currentShop;
+    }
+
+    private int CurrentShopId => _currentShop.ShopId ?? throw new InvalidOperationException("No active shop in current session.");
 
     public Task<List<InventoryMovement>> GetAllAsync(
         int? productId = null,
@@ -34,7 +41,7 @@ public class InventoryMovementService : IInventoryMovementService
         var query = _db.InventoryMovements
             .Include(m => m.Product)
             .Include(m => m.Warehouse)
-            .AsQueryable();
+            .Where(m => m.ShopId == CurrentShopId);
 
         if (productId.HasValue)
         {
@@ -69,13 +76,14 @@ public class InventoryMovementService : IInventoryMovementService
     }
 
     public Task<List<Product>> GetProductsAsync() =>
-        _db.Products.OrderBy(p => p.Name).ToListAsync();
+        _db.Products.Where(p => p.ShopId == CurrentShopId).OrderBy(p => p.Name).ToListAsync();
 
     public Task<List<Warehouse>> GetWarehousesAsync() =>
-        _db.Warehouses.OrderBy(w => w.Name).ToListAsync();
+        _db.Warehouses.Where(w => w.ShopId == CurrentShopId).OrderBy(w => w.Name).ToListAsync();
 
     public Task<List<string>> GetMovementTypesAsync() =>
         _db.InventoryMovements
+            .Where(m => m.ShopId == CurrentShopId)
             .Select(m => m.MovementType)
             .Distinct()
             .OrderBy(t => t)
