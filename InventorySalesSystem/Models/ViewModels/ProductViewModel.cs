@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using InventorySalesSystem.Models.Validation;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace InventorySalesSystem.Models.ViewModels;
@@ -10,10 +11,12 @@ public class ProductViewModel
     [Required]
     [StringLength(50)]
     [Display(Name = "SKU")]
+    [SafeText]
     public string Sku { get; set; } = string.Empty;
 
     [Required]
     [StringLength(150)]
+    [SafeText]
     public string Name { get; set; } = string.Empty;
 
     [Range(typeof(decimal), "0", "9999999999999999.99", ErrorMessage = "Unit price must be zero or greater.")]
@@ -26,9 +29,11 @@ public class ProductViewModel
 
     [StringLength(255)]
     [Display(Name = "Image URL")]
+    [SafeText]
     public string? ImageUrl { get; set; }
 
     [StringLength(255)]
+    [SafeText]
     public string? Description { get; set; }
 
     [Required(ErrorMessage = "Please select a category.")]

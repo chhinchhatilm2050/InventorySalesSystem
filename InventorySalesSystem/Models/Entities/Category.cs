@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using InventorySalesSystem.Models.Validation;
 
 namespace InventorySalesSystem.Models.Entities;
 
@@ -9,9 +10,11 @@ public class Category
 
     [Required(ErrorMessage = "Category name is required.")]
     [StringLength(100)]
+    [SafeText]
     public string Name { get; set; } = string.Empty;
 
     [StringLength(255)]
+    [SafeText]
     public string? Description { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; }

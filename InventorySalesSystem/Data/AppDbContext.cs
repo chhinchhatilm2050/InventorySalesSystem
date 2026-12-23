@@ -313,6 +313,11 @@ public class AppDbContext : DbContext
         entity.Property(e => e.Status).HasMaxLength(20).IsRequired();
         entity.Property(e => e.TotalAmount).HasPrecision(18, 2).HasDefaultValue(0m);
 
+        entity.HasOne(e => e.Shop)
+            .WithMany()
+            .HasForeignKey(e => e.ShopId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         entity.HasOne(e => e.Customer)
             .WithMany(c => c.Orders)
             .HasForeignKey(e => e.CustomerId)

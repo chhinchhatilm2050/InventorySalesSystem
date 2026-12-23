@@ -24,6 +24,11 @@ public class CategoriesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Name,Description")] Category category)
     {
+        if(!ModelState.IsValid)
+        {
+            return View(category);
+        }
+
         if (!string.IsNullOrWhiteSpace(category.Name) && await _service.NameExistsAsync(category.Name))
         {
             ModelState.AddModelError(nameof(Category.Name), "A category with this name already exists.");

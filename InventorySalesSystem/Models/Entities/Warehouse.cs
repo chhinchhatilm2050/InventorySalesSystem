@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using InventorySalesSystem.Models.Validation;
 
 namespace InventorySalesSystem.Models.Entities;
 
@@ -9,13 +10,16 @@ public class Warehouse
 
     [Required]
     [StringLength(30)]
+    [SafeText]
     public string Code { get; set; } = string.Empty;
 
     [Required]
     [StringLength(120)]
+    [SafeText]
     public string Name { get; set; } = string.Empty;
 
     [StringLength(255)]
+    [SafeText]
     public string? Location { get; set; }
     public bool IsActive { get; set; } = true;
 

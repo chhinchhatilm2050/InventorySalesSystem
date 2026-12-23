@@ -1,0 +1,119 @@
+﻿@model InventorySalesSystem.Models.Entities.Order
+@{
+    ViewData["Title"] = $"Order #{Model.OrderId}";
+    var canCancel = Model.Status == "Pending" || Model.Status == "Confirmed";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Order #@Model.OrderId</h1>
+    <div class="d-flex gap-2">
+        @if (canCancel)
+        {
+            <form asp-action="Cancel" asp-route-id="@Model.OrderId" method="post" class="d-inline" onsubmit="return confirm('Cancel this order?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger">Cancel Order</button>
+            </form>
+        }
+        <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">Order Info</div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Customer</dt>
+                    <dd class="col-sm-8">@(Model.Customer?.FullName ?? "-")</dd>
+
+                    <dt class="col-sm-4">Order Date</dt>
+                    <dd class="col-sm-8">@Model.OrderDate.ToLocalTime().ToString("yyyy-MM-dd")</dd>
+                </dl>
+            </div>
+            <div class="col-md-6">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        @switch (Model.Status)
+                        {
+                            case "Completed":
+                                <span class="badge bg-success">Completed</span>
+                                break;
+                            case "Confirmed":
+                                <span class="badge bg-primary">Confirmed</span>
+                                break;
+                            case "Cancelled":
+                                <span class="badge bg-secondary">Cancelled</span>
+                                break;
+                            default:
+                                <span class="badge bg-warning text-dark">Pending</span>
+                                break;
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">Total Amount</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.TotalAmount.ToString("C2")</dd>
+                </dl>
+            </div>
+        </div>
+        @if (Model.Status == "Pending")
+        {
+            <div class="alert alert-info mt-3 mb-0">This order is <strong>Pending</strong>. You can cancel it if needed.</div>
+        }
+        else if (Model.Status == "Completed")
+        {
+            <div class="alert alert-success mt-3 mb-0">This order is <strong>Completed</strong>.</div>
+        }
+        else if (Model.Status == "Cancelled")
+        {
+            <div class="alert alert-secondary mt-3 mb-0">This order is <strong>Cancelled</strong>.</div>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Line Items</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th class="text-end">Qty</th>
+                        <th class="text-end">Unit Price</th>
+                        <th class="text-end">Line Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.OrderDetails == null || !Model.OrderDetails.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No line items.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var line in Model.OrderDetails)
+                        {
+                            <tr>
+                                <td>@(line.Product?.Name ?? "-")</td>
+                                <td>@(line.Product?.Sku ?? "-")</td>
+                                <td class="text-end">@line.Quantity</td>
+                                <td class="text-end">@line.UnitPrice.ToString("C2")</td>
+                                <td class="text-end">@line.LineTotal.ToString("C2")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="4" class="text-end">Total</th>
+                        <th class="text-end">@Model.TotalAmount.ToString("C2")</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

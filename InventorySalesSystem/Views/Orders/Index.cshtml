@@ -1,0 +1,81 @@
+﻿@model InventorySalesSystem.Models.ViewModels.OrderIndexViewModel
+@{
+    ViewData["Title"] = "Orders";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Orders</h1>
+    <a class="btn btn-primary" asp-action="Create">New Order</a>
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-4 col-md-3">
+        <label class="form-label mb-1" for="status">Status</label>
+        <select id="status" name="status" class="form-select">
+            <option value="">All statuses</option>
+            <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
+            <option value="Confirmed" selected="@(Model.Status == "Confirmed")">Confirmed</option>
+            <option value="Completed" selected="@(Model.Status == "Completed")">Completed</option>
+            <option value="Cancelled" selected="@(Model.Status == "Cancelled")">Cancelled</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filter</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Status</th>
+                <th class="text-end">Total</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Orders.Any())
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No orders found.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var o in Model.Orders)
+                {
+                    <tr>
+                        <td>@o.OrderId</td>
+                        <td>@o.OrderDate.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                        <td>@(o.Customer?.FullName ?? "-")</td>
+                        <td>
+                            @switch (o.Status)
+                            {
+                                case "Completed":
+                                    <span class="badge bg-success">Completed</span>
+                                    break;
+                                case "Confirmed":
+                                    <span class="badge bg-primary">Confirmed</span>
+                                    break;
+                                case "Cancelled":
+                                    <span class="badge bg-secondary">Cancelled</span>
+                                    break;
+                                default:
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                    break;
+                            }
+                        </td>
+                        <td class="text-end">@o.TotalAmount.ToString("C2")</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@o.OrderId">Details</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
