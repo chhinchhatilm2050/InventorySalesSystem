@@ -1,0 +1,19 @@
+﻿@model dynamic
+@{
+    var title = (ViewData["EmptyTitle"] as string) ?? "No records found";
+    var message = (ViewData["EmptyMessage"] as string) ?? "There is nothing to show yet.";
+    var actionText = ViewData["EmptyActionText"] as string;
+    var actionController = ViewData["EmptyActionController"] as string;
+    var actionAction = ViewData["EmptyActionAction"] as string;
+    var actionArea = ViewData["EmptyActionArea"] as string;
+    var actionRouteValues = ViewData["EmptyActionRouteValues"] as IDictionary<string, string>;
+}
+<div class="app-empty-state">
+    <div class="app-empty-icon" aria-hidden="true">0</div>
+    <div class="app-empty-title">@title</div>
+    <div class="app-empty-text">@message</div>
+    @if (!string.IsNullOrWhiteSpace(actionText) && !string.IsNullOrWhiteSpace(actionController) && !string.IsNullOrWhiteSpace(actionAction))
+    {
+        <a class="btn btn-primary btn-sm" asp-area="@(actionArea ?? "")" asp-controller="@actionController" asp-action="@actionAction" asp-all-route-data="actionRouteValues">@actionText</a>
+    }
+</div>

@@ -24,18 +24,19 @@ public class CategoriesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Name,Description")] Category category)
     {
-        if(!ModelState.IsValid)
-        {
-            return View(category);
-        }
-
-        if (!string.IsNullOrWhiteSpace(category.Name) && await _service.NameExistsAsync(category.Name))
+        if (ModelState.IsValid && !string.IsNullOrWhiteSpace(category.Name) && await _service.NameExistsAsync(category.Name))
         {
             ModelState.AddModelError(nameof(Category.Name), "A category with this name already exists.");
         }
 
         if (!ModelState.IsValid)
         {
+            if (Request.Form.ContainsKey("fromModal"))
+            {
+                ViewBag.CreateModel = category;
+                ViewBag.ShowCreateModal = true;
+                return View("Index", await _service.GetAllAsync());
+            }
             return View(category);
         }
 

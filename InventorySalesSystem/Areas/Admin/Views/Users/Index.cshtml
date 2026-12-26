@@ -3,51 +3,75 @@
     ViewData["Title"] = "Platform Users";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h4 mb-0">Platform Users</h1>
-    <a asp-area="Admin" asp-controller="Users" asp-action="Create" class="btn btn-primary btn-sm">Create User</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Platform Users</h1>
+        <p class="page-subtitle">Create and manage shop owner and staff accounts.</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Users" asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-person-plus me-1"></i>Create User</a>
 </div>
 
 <div class="card">
-    <div class="table-responsive">
-        <table class="table table-sm table-hover mb-0">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Shop</th>
-                    <th>Role</th>
-                    <th>Status</th>
-                    <th class="text-end">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var user in Model)
-                {
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
                     <tr>
-                        <td>@user.FullName</td>
-                        <td>@user.Email</td>
-                        <td>@user.ShopName</td>
-                        <td>@user.Role</td>
-                        <td>
-                            @if (user.IsActive)
-                            {
-                                <span class="badge bg-success">Active</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">Inactive</span>
-                            }
-                        </td>
-                        <td class="text-end">
-                            <form asp-area="Admin" asp-controller="Users" asp-action="ToggleActive" asp-route-id="@user.UserId" method="post" class="d-inline">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-sm btn-outline-warning">@(user.IsActive ? "Deactivate" : "Activate")</button>
-                            </form>
-                        </td>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Shop</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6">
+                                @{
+                                    ViewData["EmptyTitle"] = "No users yet";
+                                    ViewData["EmptyMessage"] = "Create a shop user to grant dashboard access.";
+                                    ViewData["EmptyActionText"] = "Create User";
+                                    ViewData["EmptyActionArea"] = "Admin";
+                                    ViewData["EmptyActionController"] = "Users";
+                                    ViewData["EmptyActionAction"] = "Create";
+                                }
+                                <partial name="_EmptyState" />
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var user in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@user.FullName</td>
+                                <td class="text-muted-soft">@user.Email</td>
+                                <td>@(string.IsNullOrWhiteSpace(user.ShopName) ? "-" : user.ShopName)</td>
+                                <td><span class="app-role-badge">@user.Role</span></td>
+                                <td>
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="status-pill status-active">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-pill status-inactive">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <form asp-area="Admin" asp-controller="Users" asp-action="ToggleActive" asp-route-id="@user.UserId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm @(user.IsActive ? "btn-outline-warning" : "btn-outline-success")">@(user.IsActive ? "Deactivate" : "Activate")</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>

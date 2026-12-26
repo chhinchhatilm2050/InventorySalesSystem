@@ -3,58 +3,101 @@
     ViewData["Title"] = "Warehouses";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Warehouses</h1>
-    <a class="btn btn-primary" asp-action="Create">New Warehouse</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Warehouses</h1>
+        <p class="page-subtitle">Manage storage locations for your shop's stock.</p>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createModal"><i class="bi bi-plus-lg me-1"></i>New Warehouse</button>
 </div>
 
-<div class="table-responsive">
-    <table class="table table-hover align-middle">
-        <thead class="table-light">
-            <tr>
-                <th>Code</th>
-                <th>Name</th>
-                <th>Location</th>
-                <th>Status</th>
-                <th class="text-end">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (!Model.Any())
-            {
-                <tr>
-                    <td colspan="5" class="text-center text-muted py-4">No warehouses yet.</td>
-                </tr>
-            }
-            else
-            {
-                foreach (var item in Model)
-                {
-                    <tr>
-                        <td>@item.Code</td>
-                        <td>@item.Name</td>
-                        <td>@(string.IsNullOrWhiteSpace(item.Location) ? "—" : item.Location)</td>
-                        <td>
-                            @if (item.IsActive)
-                            {
-                                <span class="badge bg-success">Active</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">Inactive</span>
-                            }
-                        </td>
-                        <td class="text-end">
-                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.WarehouseId">Edit</a>
-                            <form asp-action="ToggleActive" asp-route-id="@item.WarehouseId" method="post" class="d-inline">
-                                <button type="submit" class="btn btn-sm @(item.IsActive ? "btn-outline-warning" : "btn-outline-success")">
-                                    @(item.IsActive ? "Deactivate" : "Activate")
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            }
-        </tbody>
-    </table>
+<div class="card mb-3">
+    <div class="card-body filter-bar">
+        <form data-table-filter="warehousesTable" class="row g-2 align-items-end">
+            <div class="col-sm-6 col-md-4">
+                <label class="form-label" for="warehouseSearch">Search</label>
+                <input id="warehouseSearch" data-filter-input class="form-control" placeholder="Code, name, or location" />
+            </div>
+            <div class="col-sm-4 col-md-3">
+                <label class="form-label" for="warehouseStatus">Status</label>
+                <select id="warehouseStatus" data-filter-status class="form-select">
+                    <option value="">All statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="reset" class="btn btn-outline-secondary">Clear</button>
+            </div>
+        </form>
+    </div>
 </div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table id="warehousesTable" class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5">
+                                @{
+                                    ViewData["EmptyTitle"] = "No warehouses yet";
+                                    ViewData["EmptyMessage"] = "Create a warehouse to track stock by location.";
+                                    ViewData["EmptyActionText"] = "New Warehouse";
+                                    ViewData["EmptyActionAction"] = "Create";
+                                }
+                                <partial name="_EmptyState" />
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            var active = item.IsActive;
+                            <tr data-search="@item.Code @item.Name @item.Location" data-status="@(active ? "Active" : "Inactive")">
+                                <td><span class="app-role-badge">@item.Code</span></td>
+                                <td class="fw-semibold">@item.Name</td>
+                                <td class="text-muted-soft">@(string.IsNullOrWhiteSpace(item.Location) ? "-" : item.Location)</td>
+                                <td><span class="status-pill @(active ? "status-active" : "status-inactive")">@(active ? "Active" : "Inactive")</span></td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.WarehouseId">Edit</a>
+                                    <form asp-action="ToggleActive" asp-route-id="@item.WarehouseId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm @(active ? "btn-outline-warning" : "btn-outline-success")">@(active ? "Deactivate" : "Activate")</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        <tr data-filter-empty hidden>
+                            <td colspan="5" class="text-center text-muted py-4">No matching warehouses.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("_CreateModal", ViewBag.CreateModel as InventorySalesSystem.Models.Entities.Warehouse ?? new InventorySalesSystem.Models.Entities.Warehouse())
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    @if (ViewBag.ShowCreateModal == true)
+    {
+        <script>
+            new bootstrap.Modal(document.getElementById('createModal')).show();
+        </script>
+    }
+}

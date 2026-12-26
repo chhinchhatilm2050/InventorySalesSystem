@@ -1,0 +1,16 @@
+﻿@{
+    var isAdmin = User.IsInRole("DeveloperAdmin");
+    var isAuth = User.Identity?.IsAuthenticated == true;
+}
+<footer class="app-footer no-print">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+        <div>
+            <span class="fw-semibold text-dark">InventorySalesSystem</span>
+            <span class="text-muted-soft ms-1">&copy; @DateTime.UtcNow.Year</span>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-muted-soft">@(isAdmin ? "Developer Platform" : (isAuth ? "Shop Workspace" : "Multi-shop inventory & sales"))</span>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </div>
+</footer>

@@ -3,53 +3,77 @@
     ViewData["Title"] = "Shops";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h4 mb-0">Shops</h1>
-    <a asp-area="Admin" asp-controller="Shops" asp-action="Create" class="btn btn-primary btn-sm">Create Shop</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Shops</h1>
+        <p class="page-subtitle">Onboard shops and manage their profiles.</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Shops" asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Create Shop</a>
 </div>
 
 <div class="card">
-    <div class="table-responsive">
-        <table class="table table-sm table-hover mb-0">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Phone</th>
-                    <th>Address</th>
-                    <th class="text-end">Users</th>
-                    <th>Status</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var shop in Model)
-                {
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
                     <tr>
-                        <td>@shop.Name</td>
-                        <td>@shop.Phone</td>
-                        <td>@shop.Address</td>
-                        <td class="text-end">@shop.UserCount</td>
-                        <td>
-                            @if (shop.IsActive)
-                            {
-                                <span class="badge bg-success">Active</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">Inactive</span>
-                            }
-                        </td>
-                        <td class="text-end">
-                            <a asp-area="Admin" asp-controller="Shops" asp-action="Users" asp-route-id="@shop.ShopId" class="btn btn-sm btn-outline-info">Users</a>
-                            <a asp-area="Admin" asp-controller="Shops" asp-action="Edit" asp-route-id="@shop.ShopId" class="btn btn-sm btn-outline-primary">Edit</a>
-                            <form asp-area="Admin" asp-controller="Shops" asp-action="ToggleActive" asp-route-id="@shop.ShopId" method="post" class="d-inline">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-sm btn-outline-warning">@(shop.IsActive ? "Deactivate" : "Activate")</button>
-                            </form>
-                        </td>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Address</th>
+                        <th class="text-end">Users</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6">
+                                @{
+                                    ViewData["EmptyTitle"] = "No shops yet";
+                                    ViewData["EmptyMessage"] = "Create a shop to start onboarding users and inventory.";
+                                    ViewData["EmptyActionText"] = "Create Shop";
+                                    ViewData["EmptyActionArea"] = "Admin";
+                                    ViewData["EmptyActionController"] = "Shops";
+                                    ViewData["EmptyActionAction"] = "Create";
+                                }
+                                <partial name="_EmptyState" />
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var shop in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@shop.Name</td>
+                                <td class="text-muted-soft">@(string.IsNullOrWhiteSpace(shop.Phone) ? "-" : shop.Phone)</td>
+                                <td class="text-muted-soft">@(string.IsNullOrWhiteSpace(shop.Address) ? "-" : shop.Address)</td>
+                                <td class="text-end text-numeric">@shop.UserCount</td>
+                                <td>
+                                    @if (shop.IsActive)
+                                    {
+                                        <span class="status-pill status-active">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-pill status-inactive">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a asp-area="Admin" asp-controller="Shops" asp-action="Users" asp-route-id="@shop.ShopId" class="btn btn-sm btn-outline-info">Users</a>
+                                    <a asp-area="Admin" asp-controller="Shops" asp-action="Edit" asp-route-id="@shop.ShopId" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    <form asp-area="Admin" asp-controller="Shops" asp-action="ToggleActive" asp-route-id="@shop.ShopId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm @(shop.IsActive ? "btn-outline-warning" : "btn-outline-success")">@(shop.IsActive ? "Deactivate" : "Activate")</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>

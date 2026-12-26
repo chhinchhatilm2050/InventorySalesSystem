@@ -1,83 +1,104 @@
-﻿@model InventorySalesSystem.Models.Entities.Order
+﻿@model InventorySalesSystem.Models.ViewModels.OrderDetailsViewModel
 @{
-    ViewData["Title"] = $"Order #{Model.OrderId}";
-    var canCancel = Model.Status == "Pending" || Model.Status == "Confirmed";
+    var order = Model.Order;
+    ViewData["Title"] = $"Order #{order.OrderId}";
+    var canCancel = order.Status == "Pending" || order.Status == "Confirmed";
+    var statusClass = order.Status switch
+    {
+        "Completed" => "status-completed",
+        "Confirmed" => "status-confirmed",
+        "Cancelled" => "status-cancelled",
+        _ => "status-pending"
+    };
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Order #@Model.OrderId</h1>
-    <div class="d-flex gap-2">
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Order #@order.OrderId <span class="status-pill @statusClass ms-2 align-middle">@order.Status</span></h1>
+        <p class="page-subtitle">Customer order details and fulfillment.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
         @if (canCancel)
         {
-            <form asp-action="Cancel" asp-route-id="@Model.OrderId" method="post" class="d-inline" onsubmit="return confirm('Cancel this order?');">
+            <form asp-action="Cancel" asp-route-id="@order.OrderId" method="post" class="d-inline" onsubmit="return confirm('Cancel this order?');">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-outline-danger">Cancel Order</button>
+                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-circle me-1"></i>Cancel Order</button>
             </form>
         }
-        <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Back to List</a>
     </div>
 </div>
 
-<div class="card mb-3">
-    <div class="card-header">Order Info</div>
-    <div class="card-body">
-        <div class="row">
-            <div class="col-md-6">
-                <dl class="row mb-0">
-                    <dt class="col-sm-4">Customer</dt>
-                    <dd class="col-sm-8">@(Model.Customer?.FullName ?? "-")</dd>
-
-                    <dt class="col-sm-4">Order Date</dt>
-                    <dd class="col-sm-8">@Model.OrderDate.ToLocalTime().ToString("yyyy-MM-dd")</dd>
-                </dl>
-            </div>
-            <div class="col-md-6">
-                <dl class="row mb-0">
-                    <dt class="col-sm-4">Status</dt>
-                    <dd class="col-sm-8">
-                        @switch (Model.Status)
-                        {
-                            case "Completed":
-                                <span class="badge bg-success">Completed</span>
-                                break;
-                            case "Confirmed":
-                                <span class="badge bg-primary">Confirmed</span>
-                                break;
-                            case "Cancelled":
-                                <span class="badge bg-secondary">Cancelled</span>
-                                break;
-                            default:
-                                <span class="badge bg-warning text-dark">Pending</span>
-                                break;
-                        }
-                    </dd>
-
-                    <dt class="col-sm-4">Total Amount</dt>
-                    <dd class="col-sm-8 fw-semibold">@Model.TotalAmount.ToString("C2")</dd>
-                </dl>
+<div class="row g-3 mb-3">
+    <div class="col-sm-6 col-lg-4">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="kpi-label">Customer</div>
+                <div class="h6 mb-0">@(order.Customer?.FullName ?? "-")</div>
             </div>
         </div>
-        @if (Model.Status == "Pending")
-        {
-            <div class="alert alert-info mt-3 mb-0">This order is <strong>Pending</strong>. You can cancel it if needed.</div>
-        }
-        else if (Model.Status == "Completed")
-        {
-            <div class="alert alert-success mt-3 mb-0">This order is <strong>Completed</strong>.</div>
-        }
-        else if (Model.Status == "Cancelled")
-        {
-            <div class="alert alert-secondary mt-3 mb-0">This order is <strong>Cancelled</strong>.</div>
-        }
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="kpi-label">Order Date</div>
+                <div class="h6 mb-0">@order.OrderDate.ToLocalTime().ToString("yyyy-MM-dd")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="kpi-label">Total Amount</div>
+                <div class="kpi-value text-primary mb-0">@order.TotalAmount.ToString("C2")</div>
+            </div>
+        </div>
     </div>
 </div>
+
+@if (Model.Convert is not null)
+{
+    <div class="card border-primary mb-3">
+        <div class="card-header">Convert Order to Sale</div>
+        <div class="card-body">
+            <p class="small text-muted mb-3">Select the warehouse to fulfill this order. Stock will be deducted and a SALE movement logged in a single transaction.</p>
+            <form asp-action="ConvertToSale" method="post" data-submit-once class="row g-2 align-items-end" onsubmit="return confirm('Convert this order to a sale? Stock will be deducted.');">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Convert.OrderId" />
+                <div class="col-sm-6 col-md-5">
+                    <label asp-for="Convert.WarehouseId" class="form-label"></label>
+                    <select asp-for="Convert.WarehouseId" asp-items="Model.Convert.Warehouses" class="form-select">
+                        <option value="">-- Select warehouse --</option>
+                    </select>
+                    <span asp-validation-for="Convert.WarehouseId" class="text-danger small"></span>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-receipt me-1"></i>Convert to Sale</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+else if (order.Status == "Completed")
+{
+    <div class="alert alert-success app-alert mb-3">
+        <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+        This order is <strong>Completed</strong>.
+    </div>
+}
+else if (order.Status == "Cancelled")
+{
+    <div class="alert alert-secondary app-alert mb-3">
+        This order is <strong>Cancelled</strong>.
+    </div>
+}
 
 <div class="card">
     <div class="card-header">Line Items</div>
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+                <thead>
                     <tr>
                         <th>Product</th>
                         <th>SKU</th>
@@ -87,7 +108,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @if (Model.OrderDetails == null || !Model.OrderDetails.Any())
+                    @if (order.OrderDetails == null || !order.OrderDetails.Any())
                     {
                         <tr>
                             <td colspan="5" class="text-center text-muted py-4">No line items.</td>
@@ -95,14 +116,14 @@
                     }
                     else
                     {
-                        foreach (var line in Model.OrderDetails)
+                        foreach (var line in order.OrderDetails)
                         {
                             <tr>
-                                <td>@(line.Product?.Name ?? "-")</td>
-                                <td>@(line.Product?.Sku ?? "-")</td>
-                                <td class="text-end">@line.Quantity</td>
-                                <td class="text-end">@line.UnitPrice.ToString("C2")</td>
-                                <td class="text-end">@line.LineTotal.ToString("C2")</td>
+                                <td class="fw-semibold">@(line.Product?.Name ?? "-")</td>
+                                <td><span class="app-role-badge">@(line.Product?.Sku ?? "-")</span></td>
+                                <td class="text-end text-numeric">@line.Quantity</td>
+                                <td class="text-end text-numeric">@line.UnitPrice.ToString("C2")</td>
+                                <td class="text-end text-numeric fw-semibold">@line.LineTotal.ToString("C2")</td>
                             </tr>
                         }
                     }
@@ -110,10 +131,14 @@
                 <tfoot>
                     <tr>
                         <th colspan="4" class="text-end">Total</th>
-                        <th class="text-end">@Model.TotalAmount.ToString("C2")</th>
+                        <th class="text-end text-numeric">@order.TotalAmount.ToString("C2")</th>
                     </tr>
                 </tfoot>
             </table>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

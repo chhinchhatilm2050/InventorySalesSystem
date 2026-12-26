@@ -25,6 +25,12 @@ public class CustomersController : Controller
     {
         if (!ModelState.IsValid)
         {
+            if (Request.Form.ContainsKey("fromModal"))
+            {
+                ViewBag.CreateModel = customer;
+                ViewBag.ShowCreateModal = true;
+                return View("Index", await _service.GetAllAsync());
+            }
             return View(customer);
         }
 

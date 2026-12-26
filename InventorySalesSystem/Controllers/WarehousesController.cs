@@ -30,6 +30,12 @@ public class WarehousesController : Controller
 
         if (!ModelState.IsValid)
         {
+            if (Request.Form.ContainsKey("fromModal"))
+            {
+                ViewBag.CreateModel = warehouse;
+                ViewBag.ShowCreateModal = true;
+                return View("Index", await _service.GetAllAsync());
+            }
             return View(warehouse);
         }
 

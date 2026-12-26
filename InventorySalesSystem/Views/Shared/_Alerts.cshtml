@@ -1,20 +1,42 @@
-@{
+﻿@{
     var success = TempData["Success"] as string;
     var error = TempData["Error"] as string;
+    var warning = TempData["Warning"] as string;
+    var info = TempData["Info"] as string;
 }
 
-@if (!string.IsNullOrEmpty(success))
+@if (!string.IsNullOrWhiteSpace(success))
 {
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @success
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    <div class="alert alert-success app-alert fade show no-print d-flex align-items-start gap-2" role="alert" data-auto-dismiss="4000">
+        <i class="bi bi-check-circle-fill alert-icon" aria-hidden="true"></i>
+        <div class="flex-grow-1"><strong>Success.</strong> @success</div>
+        <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }
 
-@if (!string.IsNullOrEmpty(error))
+@if (!string.IsNullOrWhiteSpace(error))
 {
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @error
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    <div class="alert alert-danger app-alert fade show no-print d-flex align-items-start gap-2" role="alert" data-auto-dismiss="5000">
+        <i class="bi bi-exclamation-octagon-fill alert-icon" aria-hidden="true"></i>
+        <div class="flex-grow-1"><strong>Error.</strong> @error</div>
+        <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(warning))
+{
+    <div class="alert alert-warning app-alert fade show no-print d-flex align-items-start gap-2" role="alert" data-auto-dismiss="5000">
+        <i class="bi bi-exclamation-triangle-fill alert-icon" aria-hidden="true"></i>
+        <div class="flex-grow-1"><strong>Notice.</strong> @warning</div>
+        <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(info))
+{
+    <div class="alert alert-info app-alert fade show no-print d-flex align-items-start gap-2" role="alert" data-auto-dismiss="4000">
+        <i class="bi bi-info-circle-fill alert-icon" aria-hidden="true"></i>
+        <div class="flex-grow-1">@info</div>
+        <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }

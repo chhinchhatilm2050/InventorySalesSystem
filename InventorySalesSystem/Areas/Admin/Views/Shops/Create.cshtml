@@ -1,9 +1,15 @@
-﻿@model InventorySalesSystem.Models.ViewModels.AdminShopCreateViewModel
+@model InventorySalesSystem.Models.ViewModels.AdminShopCreateViewModel
 @{
     ViewData["Title"] = "Create Shop";
 }
 
-<h1 class="h4 mb-3">Create Shop</h1>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Create Shop</h1>
+        <p class="page-subtitle">Add a new shop and optionally its first owner account.</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Shops" asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Shops</a>
+</div>
 
 <form asp-area="Admin" asp-controller="Shops" asp-action="Create" method="post">
     @Html.AntiForgeryToken()
@@ -60,8 +66,10 @@
         </div>
     </div>
 
-    <button type="submit" class="btn btn-primary">Create</button>
-    <a asp-area="Admin" asp-controller="Shops" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Create Shop</button>
+        <a asp-area="Admin" asp-controller="Shops" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
 </form>
 
 @section Scripts {

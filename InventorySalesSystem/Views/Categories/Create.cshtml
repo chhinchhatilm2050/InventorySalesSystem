@@ -3,28 +3,41 @@
     ViewData["Title"] = "New Category";
 }
 
-<h1 class="h3 mb-3">New Category</h1>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">New Category</h1>
+        <p class="page-subtitle">Create a category to organize your products.</p>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Back to List</a>
+</div>
 
 <div class="row">
-    <div class="col-md-6 col-lg-5">
-        <form asp-action="Create" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+    <div class="col-lg-7 col-xl-6">
+        <div class="card">
+            <div class="card-header">Category Details</div>
+            <div class="card-body">
+                <form asp-action="Create" method="post" data-submit-once>
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
 
-            <div class="mb-3">
-                <label asp-for="Name" class="form-label"></label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" placeholder="e.g. Beverages" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Optional description"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Save Category</button>
+                        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+                    </div>
+                </form>
             </div>
-
-            <div class="mb-3">
-                <label asp-for="Description" class="form-label"></label>
-                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-
-            <button type="submit" class="btn btn-primary">Save</button>
-            <a class="btn btn-secondary" asp-action="Index">Cancel</a>
-        </form>
+        </div>
     </div>
 </div>
 

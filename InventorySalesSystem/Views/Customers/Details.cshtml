@@ -3,12 +3,29 @@
     ViewData["Title"] = "Customer Details";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h4 mb-0">Customer Details</h1>
-    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Customer Details</h1>
+        <p class="page-subtitle">Contact information and transaction history.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.CustomerId" class="btn btn-outline-primary btn-sm">Edit</a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back</a>
+    </div>
 </div>
 
 <div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>@Model.FullName</span>
+        @if (Model.IsActive)
+        {
+            <span class="status-pill status-active">Active</span>
+        }
+        else
+        {
+            <span class="status-pill status-inactive">Inactive</span>
+        }
+    </div>
     <div class="card-body">
         <dl class="row mb-0">
             <dt class="col-sm-3">Full Name</dt>
@@ -29,40 +46,76 @@
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header">Orders</div>
-            <div class="card-body">
-                @if (!Model.Orders.Any())
-                {
-                    <div class="text-muted">No orders.</div>
-                }
-                else
-                {
-                    <ul class="mb-0">
-                        @foreach (var o in Model.Orders.OrderByDescending(x => x.OrderDate).Take(10))
-                        {
-                            <li>#@o.OrderId - @o.OrderDate.ToString("yyyy-MM-dd") - @o.Status - @o.TotalAmount.ToString("N2")</li>
-                        }
-                    </ul>
-                }
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Orders.Any())
+                            {
+                                <tr><td colspan="4" class="text-center text-muted py-4">No orders.</td></tr>
+                            }
+                            else
+                            {
+                                @foreach (var o in Model.Orders.OrderByDescending(x => x.OrderDate).Take(10))
+                                {
+                                    var orderClass = o.Status switch { "Completed" => "status-completed", "Pending" => "status-pending", "Confirmed" => "status-confirmed", _ => "status-cancelled" };
+                                    <tr>
+                                        <td class="fw-semibold">#@o.OrderId</td>
+                                        <td class="text-muted-soft">@o.OrderDate.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                                        <td><span class="status-pill @orderClass">@o.Status</span></td>
+                                        <td class="text-end text-numeric">@o.TotalAmount.ToString("C2")</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header">Sales</div>
-            <div class="card-body">
-                @if (!Model.Sales.Any())
-                {
-                    <div class="text-muted">No sales.</div>
-                }
-                else
-                {
-                    <ul class="mb-0">
-                        @foreach (var s in Model.Sales.OrderByDescending(x => x.SaleDate).Take(10))
-                        {
-                            <li>#@s.SaleId - @s.SaleDate.ToString("yyyy-MM-dd") - @s.Status - @s.TotalAmount.ToString("N2")</li>
-                        }
-                    </ul>
-                }
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Sale</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Sales.Any())
+                            {
+                                <tr><td colspan="4" class="text-center text-muted py-4">No sales.</td></tr>
+                            }
+                            else
+                            {
+                                @foreach (var s in Model.Sales.OrderByDescending(x => x.SaleDate).Take(10))
+                                {
+                                    var saleClass = s.Status == "Completed" ? "status-completed" : "status-cancelled";
+                                    <tr>
+                                        <td class="fw-semibold">#@s.SaleId</td>
+                                        <td class="text-muted-soft">@s.SaleDate.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                                        <td><span class="status-pill @saleClass">@s.Status</span></td>
+                                        <td class="text-end text-numeric">@s.TotalAmount.ToString("C2")</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>

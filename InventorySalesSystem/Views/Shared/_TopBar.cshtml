@@ -1,0 +1,38 @@
+﻿@{
+    var isAdmin = User.IsInRole("DeveloperAdmin");
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+    var displayName = User.Identity?.Name ?? "";
+    var pageTitle = ViewData["Title"]?.ToString() ?? "InventorySalesSystem";
+}
+<header class="app-topbar no-print">
+    <div class="topbar-left">
+        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-controls="appSidebar">
+            <span class="toggle-bars" aria-hidden="true"></span>
+        </button>
+        <div class="topbar-title-wrap">
+            <div class="topbar-title">@pageTitle</div>
+            <div class="topbar-subtitle">@(isAdmin ? "Platform administration" : (isAuth ? "Inventory & sales workspace" : "Sign in to continue"))</div>
+        </div>
+    </div>
+    <div class="topbar-right">
+        @if (isAuth)
+        {
+            <div class="topbar-user">
+                <span class="topbar-user-name" title="@displayName">@displayName</span>
+                @if (!string.IsNullOrWhiteSpace(role))
+                {
+                    <span class="app-role-badge">@role</span>
+                }
+            </div>
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline m-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
+            </form>
+        }
+        else
+        {
+            <a class="btn btn-primary btn-sm" asp-area="" asp-controller="Account" asp-action="Login">Login</a>
+        }
+    </div>
+</header>

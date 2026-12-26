@@ -3,62 +3,104 @@
     ViewData["Title"] = "Customers";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Customers</h1>
-    <a class="btn btn-primary" asp-action="Create">New Customer</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Customers</h1>
+        <p class="page-subtitle">Manage customer contact details and history.</p>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createModal"><i class="bi bi-plus-lg me-1"></i>New Customer</button>
 </div>
 
-<div class="table-responsive">
-    <table class="table table-hover align-middle">
-        <thead class="table-light">
-            <tr>
-                <th>Full Name</th>
-                <th>Phone</th>
-                <th>Email</th>
-                <th>Address</th>
-                <th>Status</th>
-                <th class="text-end">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (!Model.Any())
-            {
-                <tr>
-                    <td colspan="6" class="text-center text-muted py-4">No customers yet.</td>
-                </tr>
-            }
-            else
-            {
-                foreach (var item in Model)
-                {
-                    <tr>
-                        <td>@item.FullName</td>
-                        <td>@(string.IsNullOrWhiteSpace(item.Phone) ? "—" : item.Phone)</td>
-                        <td>@(string.IsNullOrWhiteSpace(item.Email) ? "—" : item.Email)</td>
-                        <td>@(string.IsNullOrWhiteSpace(item.Address) ? "—" : item.Address)</td>
-                        <td>
-                            @if (item.IsActive)
-                            {
-                                <span class="badge bg-success">Active</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">Inactive</span>
-                            }
-                        </td>
-                        <td class="text-end">
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@item.CustomerId">Details</a>
-                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.CustomerId">Edit</a>
-                            <form asp-action="ToggleActive" asp-route-id="@item.CustomerId" method="post" class="d-inline">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-sm @(item.IsActive ? "btn-outline-warning" : "btn-outline-success")">
-                                    @(item.IsActive ? "Deactivate" : "Activate")
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            }
-        </tbody>
-    </table>
+<div class="card mb-3">
+    <div class="card-body filter-bar">
+        <form data-table-filter="customersTable" class="row g-2 align-items-end">
+            <div class="col-sm-6 col-md-4">
+                <label class="form-label" for="customerSearch">Search</label>
+                <input id="customerSearch" data-filter-input class="form-control" placeholder="Name, phone, or email" />
+            </div>
+            <div class="col-sm-4 col-md-3">
+                <label class="form-label" for="customerStatus">Status</label>
+                <select id="customerStatus" data-filter-status class="form-select">
+                    <option value="">All statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="reset" class="btn btn-outline-secondary">Clear</button>
+            </div>
+        </form>
+    </div>
 </div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table id="customersTable" class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Address</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6">
+                                @{
+                                    ViewData["EmptyTitle"] = "No customers yet";
+                                    ViewData["EmptyMessage"] = "Add a customer to link orders and sales.";
+                                    ViewData["EmptyActionText"] = "New Customer";
+                                    ViewData["EmptyActionAction"] = "Create";
+                                }
+                                <partial name="_EmptyState" />
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            var active = item.IsActive;
+                            <tr data-search="@item.FullName @item.Phone @item.Email @item.Address" data-status="@(active ? "Active" : "Inactive")">
+                                <td class="fw-semibold">@item.FullName</td>
+                                <td class="text-muted-soft">@(string.IsNullOrWhiteSpace(item.Phone) ? "-" : item.Phone)</td>
+                                <td class="text-muted-soft">@(string.IsNullOrWhiteSpace(item.Email) ? "-" : item.Email)</td>
+                                <td class="text-muted-soft">@(string.IsNullOrWhiteSpace(item.Address) ? "-" : item.Address)</td>
+                                <td><span class="status-pill @(active ? "status-active" : "status-inactive")">@(active ? "Active" : "Inactive")</span></td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@item.CustomerId">Details</a>
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.CustomerId">Edit</a>
+                                    <form asp-action="ToggleActive" asp-route-id="@item.CustomerId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm @(active ? "btn-outline-warning" : "btn-outline-success")">@(active ? "Deactivate" : "Activate")</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        <tr data-filter-empty hidden>
+                            <td colspan="6" class="text-center text-muted py-4">No matching customers.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("_CreateModal", ViewBag.CreateModel as InventorySalesSystem.Models.Entities.Customer ?? new InventorySalesSystem.Models.Entities.Customer())
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    @if (ViewBag.ShowCreateModal == true)
+    {
+        <script>
+            new bootstrap.Modal(document.getElementById('createModal')).show();
+        </script>
+    }
+}

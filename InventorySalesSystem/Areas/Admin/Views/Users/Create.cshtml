@@ -4,7 +4,13 @@
     var shops = (List<InventorySalesSystem.Models.ViewModels.ShopViewModel>?)ViewBag.Shops ?? new List<InventorySalesSystem.Models.ViewModels.ShopViewModel>();
 }
 
-<h1 class="h4 mb-3">Create Shop User</h1>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Create Shop User</h1>
+        <p class="page-subtitle">Assign a shop and role for the new account.</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Users</a>
+</div>
 
 <form asp-area="Admin" asp-controller="Users" asp-action="Create" method="post">
     @Html.AntiForgeryToken()
@@ -15,7 +21,7 @@
             <div class="col-md-6">
                 <label asp-for="ShopId" class="form-label">Shop</label>
                 <select asp-for="ShopId" class="form-select" asp-items="@(new SelectList(shops, nameof(InventorySalesSystem.Models.ViewModels.ShopViewModel.ShopId), nameof(InventorySalesSystem.Models.ViewModels.ShopViewModel.Name)))">
-                    <option value="">-- Select Shop --</option>
+                    <option value="">Select Shop</option>
                 </select>
                 <span asp-validation-for="ShopId" class="text-danger small"></span>
             </div>
@@ -45,8 +51,8 @@
         </div>
     </div>
 
-    <div class="mt-3">
-        <button type="submit" class="btn btn-primary">Create</button>
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary">Create User</button>
         <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
     </div>
 </form>

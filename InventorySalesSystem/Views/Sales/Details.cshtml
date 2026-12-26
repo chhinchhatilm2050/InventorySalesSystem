@@ -1,0 +1,107 @@
+﻿@model InventorySalesSystem.Models.Entities.Sale
+@{
+    ViewData["Title"] = $"Sale Receipt #{Model.SaleId}";
+    var statusClass = Model.Status == "Completed" ? "status-completed" : "status-cancelled";
+    var subtotal = (Model.SaleDetails ?? new List<InventorySalesSystem.Models.Entities.SaleDetail>()).Sum(d => d.LineTotal);
+}
+
+<div class="page-header no-print">
+    <div>
+        <h1 class="page-title">Sale Receipt #@Model.SaleId <span class="status-pill @statusClass ms-2 align-middle">@Model.Status</span></h1>
+        <p class="page-subtitle">Printable receipt for this sale.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print Receipt</button>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Back to List</a>
+    </div>
+</div>
+
+<div class="card receipt-card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-4">
+            <div>
+                <div class="h4 mb-1">InventorySalesSystem</div>
+                <div class="text-muted-soft small">Sale Receipt</div>
+            </div>
+            <div class="text-end">
+                <div class="fw-semibold">#@Model.SaleId</div>
+                <div class="text-muted-soft small">@Model.SaleDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Customer</dt>
+                    <dd class="col-sm-8 fw-semibold">@(Model.Customer?.FullName ?? "Walk-in")</dd>
+                    <dt class="col-sm-4">Warehouse</dt>
+                    <dd class="col-sm-8">@(Model.Warehouse != null ? $"{Model.Warehouse.Code} - {Model.Warehouse.Name}" : "-")</dd>
+                </dl>
+            </div>
+            <div class="col-sm-6">
+                <dl class="row mb-0">
+                    @if (Model.OrderId.HasValue)
+                    {
+                        <dt class="col-sm-4">Order</dt>
+                        <dd class="col-sm-8">#@Model.OrderId</dd>
+                    }
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8"><span class="status-pill @statusClass">@Model.Status</span></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th class="text-end">Qty</th>
+                        <th class="text-end">Unit Price</th>
+                        <th class="text-end">Line Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.SaleDetails == null || !Model.SaleDetails.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No line items.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var line in Model.SaleDetails)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@(line.Product?.Name ?? "-")</td>
+                                <td><span class="app-role-badge">@(line.Product?.Sku ?? "-")</span></td>
+                                <td class="text-end text-numeric">@line.Quantity</td>
+                                <td class="text-end text-numeric">@line.UnitPrice.ToString("C2")</td>
+                                <td class="text-end text-numeric fw-semibold">@line.LineTotal.ToString("C2")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="4" class="text-end">Subtotal</th>
+                        <th class="text-end text-numeric">@subtotal.ToString("C2")</th>
+                    </tr>
+                    <tr>
+                        <th colspan="4" class="text-end">Discount</th>
+                        <th class="text-end text-numeric">@Model.DiscountAmount.ToString("C2")</th>
+                    </tr>
+                    <tr class="table-active">
+                        <th colspan="4" class="text-end">Total</th>
+                        <th class="text-end text-numeric">@Model.TotalAmount.ToString("C2")</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="print-only text-center text-muted-soft small mt-4 pt-3 border-top">
+            Thank you for your business!
+        </div>
+    </div>
+</div>

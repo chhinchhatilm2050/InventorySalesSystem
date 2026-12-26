@@ -1,8 +1,157 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model InventorySalesSystem.Models.ViewModels.ShopDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Shop Dashboard</h1>
+        <p class="page-subtitle">Manage your shop operations from one place.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Sales" asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Sale</a>
+        <a asp-controller="Purchases" asp-action="Create" class="btn btn-outline-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Purchase</a>
+        <a asp-controller="Inventories" asp-action="Adjust" class="btn btn-outline-primary btn-sm"><i class="bi bi-sliders2 me-1"></i>Adjust Stock</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="kpi-label mb-0">Total Products</div>
+                    <i class="bi bi-box-seam text-muted-soft" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-value">@Model.TotalProducts</div>
+                <a asp-controller="Products" asp-action="Index" class="small">View products</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="kpi-label mb-0">Low Stock Items</div>
+                    <i class="bi bi-exclamation-triangle text-warning" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-value @(Model.LowStockCount > 0 ? "text-warning" : "")">@Model.LowStockCount</div>
+                <a asp-controller="Inventories" asp-action="Index" asp-route-lowStockOnly="true" class="small">View low stock</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="kpi-label mb-0">Today's Sales</div>
+                    <i class="bi bi-receipt text-success" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-value text-success" style="font-size:1.45rem;">@Model.TodaySalesTotal.ToString("C2")</div>
+                <div class="kpi-meta">@Model.TodaySalesCount sale(s)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="kpi-label mb-0">Pending Orders</div>
+                    <i class="bi bi-clipboard-list text-primary" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-value text-primary">@Model.PendingOrdersCount</div>
+                <div class="kpi-meta">@Model.PendingOrdersTotal.ToString("C2")</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.LowStockItems.Count > 0)
+{
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-exclamation-triangle me-2 text-warning" aria-hidden="true"></i>Low Stock Alerts</span>
+            <span class="text-muted-soft small">Quantity on hand &le; reorder level</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Warehouse</th>
+                            <th class="text-end">On Hand</th>
+                            <th class="text-end">Reorder Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.LowStockItems)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@(item.Product?.Name ?? "-")</td>
+                                <td class="text-muted-soft">@(item.Product?.Sku ?? "-")</td>
+                                <td>@(item.Warehouse?.Name ?? "-")</td>
+                                <td class="text-end"><span class="status-pill status-lowstock">@item.QuantityOnHand</span></td>
+                                <td class="text-end text-numeric">@(item.Product?.ReorderLevel ?? 0)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Recent Stock Movements</span>
+        <a asp-controller="InventoryMovements" asp-action="Index" class="small">Full audit log</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Warehouse</th>
+                        <th>Type</th>
+                        <th class="text-end">Delta</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.RecentMovements.Any())
+                    {
+                        <tr>
+                            <td colspan="5">
+                                @{
+                                    ViewData["EmptyTitle"] = "No stock movements yet";
+                                    ViewData["EmptyMessage"] = "Purchases, sales, and stock adjustments will appear here.";
+                                    ViewData["EmptyActionText"] = "Adjust Stock";
+                                    ViewData["EmptyActionController"] = "Inventories";
+                                    ViewData["EmptyActionAction"] = "Adjust";
+                                }
+                                <partial name="_EmptyState" />
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var m in Model.RecentMovements)
+                        {
+                            var typeClass = m.MovementType switch { "PURCHASE" => "status-completed", "SALE" => "status-confirmed", _ => "status-inactive" };
+                            <tr>
+                                <td class="text-muted-soft">@m.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                                <td class="fw-semibold">@(m.Product?.Name ?? "-")</td>
+                                <td>@(m.Warehouse?.Name ?? "-")</td>
+                                <td><span class="status-pill @typeClass">@m.MovementType</span></td>
+                                <td class="text-end text-numeric @(m.QuantityDelta >= 0 ? "text-success" : "text-danger")">@(m.QuantityDelta >= 0 ? "+" : "")@m.QuantityDelta</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>

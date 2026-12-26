@@ -1,0 +1,126 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var currentArea = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
+    var isAdmin = User.IsInRole("DeveloperAdmin");
+    var isAuth = User.Identity?.IsAuthenticated == true;
+
+    bool IsActive(string controller, string area = "", string? action = null)
+    {
+        return string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(currentArea, area, StringComparison.OrdinalIgnoreCase)
+            && (action == null || string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase));
+    }
+    string LinkClass(bool active) => active ? "sidebar-link active" : "sidebar-link";
+}
+<aside class="app-sidebar no-print" id="appSidebar">
+    @if (isAdmin)
+    {
+        <a class="sidebar-brand" asp-area="Admin" asp-controller="Home" asp-action="Index" title="InventorySalesSystem">
+            <span class=""><i class="bi bi-box-seam"></i></span>
+            <span class="brand-text">InventorySales</span>
+        </a>
+    }
+    else
+    {
+        <a class="sidebar-brand" asp-area="" asp-controller="Home" asp-action="Index" title="InventorySalesSystem">
+            <span class=""><i class="bi bi-box-seam h3"></i></span>
+            <span class="brand-text">InventorySales</span>
+        </a>
+    }
+
+    <nav class="sidebar-nav" aria-label="Main navigation">
+        @if (isAuth && isAdmin)
+        {
+            <div class="sidebar-section">Platform</div>
+            <a class="@LinkClass(IsActive("Home", "Admin"))" asp-area="Admin" asp-controller="Home" asp-action="Index" title="Overview">
+                <span class="sidebar-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="sidebar-label">Overview</span>
+            </a>
+            <a class="@LinkClass(IsActive("Shops", "Admin"))" asp-area="Admin" asp-controller="Shops" asp-action="Index" title="Shops">
+                <span class="sidebar-icon"><i class="bi bi-shop"></i></span>
+                <span class="sidebar-label">Shops</span>
+            </a>
+            <a class="@LinkClass(IsActive("Users", "Admin"))" asp-area="Admin" asp-controller="Users" asp-action="Index" title="Users">
+                <span class="sidebar-icon"><i class="bi bi-people"></i></span>
+                <span class="sidebar-label">Users</span>
+            </a>
+        }
+        else if (isAuth)
+        {
+            <div class="sidebar-section">Main</div>
+            <a class="@LinkClass(IsActive("Home", ""))" asp-area="" asp-controller="Home" asp-action="Index" title="Dashboard">
+                <span class="sidebar-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="sidebar-label">Dashboard</span>
+            </a>
+
+            <div class="sidebar-section">Master Setup</div>
+            <a class="@LinkClass(IsActive("Categories", ""))" asp-area="" asp-controller="Categories" asp-action="Index" title="Categories">
+                <span class="sidebar-icon"><i class="bi bi-tags"></i></span>
+                <span class="sidebar-label">Categories</span>
+            </a>
+            <a class="@LinkClass(IsActive("Warehouses", ""))" asp-area="" asp-controller="Warehouses" asp-action="Index" title="Warehouses">
+                <span class="sidebar-icon"><i class="bi bi-house-door"></i></span>
+                <span class="sidebar-label">Warehouses</span>
+            </a>
+            <a class="@LinkClass(IsActive("Suppliers", ""))" asp-area="" asp-controller="Suppliers" asp-action="Index" title="Suppliers">
+                <span class="sidebar-icon"><i class="bi bi-truck"></i></span>
+                <span class="sidebar-label">Suppliers</span>
+            </a>
+            <a class="@LinkClass(IsActive("Customers", ""))" asp-area="" asp-controller="Customers" asp-action="Index" title="Customers">
+                <span class="sidebar-icon"><i class="bi bi-person-badge"></i></span>
+                <span class="sidebar-label">Customers</span>
+            </a>
+            <a class="@LinkClass(IsActive("Products", ""))" asp-area="" asp-controller="Products" asp-action="Index" title="Products">
+                <span class="sidebar-icon"><i class="bi bi-box"></i></span>
+                <span class="sidebar-label">Products</span>
+            </a>
+
+            <div class="sidebar-section">Inventory</div>
+            <a class="@LinkClass(IsActive("Inventories", "", "Index"))" asp-area="" asp-controller="Inventories" asp-action="Index" title="Stock">
+                <span class="sidebar-icon"><i class="bi bi-boxes"></i></span>
+                <span class="sidebar-label">Stock</span>
+            </a>
+            <a class="@LinkClass(IsActive("Inventories", "", "Adjust"))" asp-area="" asp-controller="Inventories" asp-action="Adjust" title="Adjust Stock">
+                <span class="sidebar-icon"><i class="bi bi-sliders2"></i></span>
+                <span class="sidebar-label">Adjust Stock</span>
+            </a>
+            <a class="@LinkClass(IsActive("InventoryMovements", ""))" asp-area="" asp-controller="InventoryMovements" asp-action="Index" title="Movements">
+                <span class="sidebar-icon"><i class="bi bi-arrow-left-right"></i></span>
+                <span class="sidebar-label">Movements</span>
+            </a>
+
+            <div class="sidebar-section">Transactions</div>
+            <a class="@LinkClass(IsActive("Purchases", ""))" asp-area="" asp-controller="Purchases" asp-action="Index" title="Purchases">
+                <span class="sidebar-icon"><i class="bi bi-bag-plus"></i></span>
+                <span class="sidebar-label">Purchases</span>
+            </a>
+            <a class="@LinkClass(IsActive("Orders", ""))" asp-area="" asp-controller="Orders" asp-action="Index" title="Orders">
+                <span class="sidebar-icon"><i class="bi bi-list-ul"></i></span>
+                <span class="sidebar-label">Orders</span>
+            </a>
+            <a class="@LinkClass(IsActive("Sales", ""))" asp-area="" asp-controller="Sales" asp-action="Index" title="Sales">
+                <span class="sidebar-icon"><i class="bi bi-receipt"></i></span>
+                <span class="sidebar-label">Sales</span>
+            </a>
+        }
+        else
+        {
+            <div class="sidebar-section">Account</div>
+            <a class="@LinkClass(IsActive("Account", "", "Login"))" asp-area="" asp-controller="Account" asp-action="Login" title="Login">
+                <span class="sidebar-icon"><i class="bi bi-box-arrow-in-right"></i></span>
+                <span class="sidebar-label">Login</span>
+            </a>
+            <a class="@LinkClass(IsActive("Account", "", "Register"))" asp-area="" asp-controller="Account" asp-action="Register" title="Register">
+                <span class="sidebar-icon"><i class="bi bi-person-plus"></i></span>
+                <span class="sidebar-label">Register Shop</span>
+            </a>
+        }
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="sidebar-footer-text text-muted-soft">@(isAdmin ? "Developer Platform" : (isAuth ? "Shop Workspace" : "Welcome"))</div>
+    </div>
+</aside>
+
+<div class="app-overlay no-print" id="sidebarOverlay"></div>

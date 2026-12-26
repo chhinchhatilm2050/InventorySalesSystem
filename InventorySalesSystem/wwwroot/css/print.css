@@ -1,0 +1,13 @@
+﻿@media print {
+  body { background: #fff !important; display: block; }
+  .app-sidebar, .app-topbar, .app-footer, .app-overlay, .no-print, .btn, .alert, .sidebar-toggle { display: none !important; }
+  .app-main { margin-left: 0 !important; min-height: auto !important; }
+  .app-content { padding: 0 !important; }
+  .card { box-shadow: none !important; border: 1px solid #ccc !important; }
+  .receipt-card { border: none !important; }
+  .receipt-card .card-body { padding: 0 !important; }
+  .table thead th { background: #fff !important; color: #000 !important; -webkit-print-color-adjust: exact; }
+  a[href]:after { content: "" !important; }
+  .print-only { display: block !important; }
+}
+.print-only { display: none; }

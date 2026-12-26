@@ -11,8 +11,13 @@ namespace InventorySalesSystem.Controllers;
 public class OrdersController : Controller
 {
     private readonly IOrderService _service;
+    private readonly ISaleService _saleService;
 
-    public OrdersController(IOrderService service) => _service = service;
+    public OrdersController(IOrderService service, ISaleService saleService)
+    {
+        _service = service;
+        _saleService = saleService;
+    }
 
     public async Task<IActionResult> Index(string? status)
     {
@@ -29,7 +34,40 @@ public class OrdersController : Controller
     {
         var order = await _service.GetByIdAsync(id);
         if (order is null) return NotFound();
-        return View(order);
+
+        var canConvert = order.Status == "Pending" || order.Status == "Confirmed";
+        var vm = new OrderDetailsViewModel
+        {
+            Order = order,
+            Convert = canConvert ? new ConvertOrderToSaleViewModel
+            {
+                OrderId = order.OrderId,
+                Warehouses = (await _saleService.GetWarehousesAsync())
+                    .Select(w => new SelectListItem { Value = w.WarehouseId.ToString(), Text = $"{w.Code} - {w.Name}" })
+            } : null
+        };
+        return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ConvertToSale([Bind(Prefix = "Convert")] ConvertOrderToSaleViewModel vm)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["Error"] = "Please select a fulfilling warehouse.";
+            return RedirectToAction(nameof(Details), new { id = vm.OrderId });
+        }
+
+        var result = await _saleService.ConvertOrderToSaleAsync(vm.OrderId, vm.WarehouseId!.Value);
+        if (!result.Success)
+        {
+            TempData["Error"] = result.Error ?? "Could not convert order to sale.";
+            return RedirectToAction(nameof(Details), new { id = vm.OrderId });
+        }
+
+        TempData["Success"] = $"Order #{vm.OrderId} converted to Sale #{result.Sale!.SaleId}.";
+        return RedirectToAction("Details", "Sales", new { id = result.Sale.SaleId });
     }
 
     public async Task<IActionResult> Create()

@@ -1,0 +1,148 @@
+@model InventorySalesSystem.Models.ViewModels.SaleCreateViewModel
+@{
+    ViewData["Title"] = "New Sale";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">New Sale</h1>
+        <p class="page-subtitle">Complete a walk-in or customer sale and deduct stock immediately.</p>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Back to List</a>
+</div>
+
+<form asp-action="Create" method="post" data-submit-once data-line-items data-price-field="UnitPrice" data-subtotal-id="subtotal" data-discount-input="#discountInput" data-grand-total-id="grandTotal">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger app-alert mb-3" role="alert"></div>
+
+    <div class="alert alert-info app-alert mb-3">
+        <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+        Stock is validated against the selected warehouse when you complete the sale. Insufficient stock will be reported here.
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">Sale Details</div>
+        <div class="card-body row g-3">
+            <div class="col-md-4">
+                <label asp-for="CustomerId" class="form-label"></label>
+                <select asp-for="CustomerId" asp-items="Model.Customers" class="form-select">
+                    <option value="">Walk-in customer</option>
+                </select>
+                <span asp-validation-for="CustomerId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="WarehouseId" class="form-label"></label>
+                <select asp-for="WarehouseId" asp-items="Model.Warehouses" class="form-select">
+                    <option value="">Select warehouse</option>
+                </select>
+                <span asp-validation-for="WarehouseId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="SaleDate" class="form-label"></label>
+                <input asp-for="SaleDate" class="form-control" type="date" />
+                <span asp-validation-for="SaleDate" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Line Items</span>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="addLineBtn"><i class="bi bi-plus-lg me-1"></i>Add Item</button>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0" id="linesTable">
+                    <thead>
+                        <tr>
+                            <th style="min-width:220px;">Product</th>
+                            <th style="width:110px;" class="text-end">Qty</th>
+                            <th style="width:140px;" class="text-end">Unit Price</th>
+                            <th style="width:140px;" class="text-end">Line Total</th>
+                            <th style="width:56px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="lineItemsBody">
+                        @for (var i = 0; i < Model.Items.Count; i++)
+                        {
+                            <tr class="line-row">
+                                <td>
+                                    <select asp-for="Items[@i].ProductId" asp-items="Model.Products" class="form-select product-select">
+                                        <option value="">Select product</option>
+                                    </select>
+                                    <span asp-validation-for="Items[@i].ProductId" class="text-danger small"></span>
+                                </td>
+                                <td>
+                                    <input asp-for="Items[@i].Quantity" type="number" min="1" class="form-control text-end qty-input" />
+                                    <span asp-validation-for="Items[@i].Quantity" class="text-danger small"></span>
+                                </td>
+                                <td>
+                                    <input asp-for="Items[@i].UnitPrice" type="number" min="0" step="0.01" class="form-control text-end price-input" />
+                                    <span asp-validation-for="Items[@i].UnitPrice" class="text-danger small"></span>
+                                </td>
+                                <td class="text-end text-numeric fw-semibold"><span class="line-total">$0.00</span></td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-line" title="Remove row" aria-label="Remove row"><i class="bi bi-x-lg"></i></button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end">Subtotal</th>
+                            <th class="text-end text-numeric" id="subtotal">$0.00</th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">Discount &amp; Total</div>
+        <div class="card-body row g-3 align-items-end">
+            <div class="col-sm-4 col-md-3">
+                <label asp-for="DiscountAmount" class="form-label"></label>
+                <input asp-for="DiscountAmount" type="number" min="0" step="0.01" class="form-control text-end" id="discountInput" />
+                <span asp-validation-for="DiscountAmount" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-8 col-md-9 text-end">
+                <div class="kpi-label mb-1">Grand Total</div>
+                <div class="kpi-value text-success mb-0" id="grandTotal">$0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Complete Sale</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+<template id="lineRowTemplate">
+    <tr class="line-row">
+        <td>
+            <select name="__name__.ProductId" class="form-select product-select">
+                <option value="">-- Select product --</option>
+                @foreach (var p in Model.Products)
+                {
+                    <option value="@p.Value">@p.Text</option>
+                }
+            </select>
+        </td>
+        <td>
+            <input name="__name__.Quantity" type="number" min="1" class="form-control text-end qty-input" value="1" />
+        </td>
+        <td>
+            <input name="__name__.UnitPrice" type="number" min="0" step="0.01" class="form-control text-end price-input" value="0.00" />
+        </td>
+        <td class="text-end text-numeric fw-semibold"><span class="line-total">$0.00</span></td>
+        <td class="text-center">
+            <button type="button" class="btn btn-sm btn-outline-danger remove-line" title="Remove row" aria-label="Remove row"><i class="bi bi-x-lg"></i></button>
+        </td>
+    </tr>
+</template>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

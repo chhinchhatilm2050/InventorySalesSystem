@@ -1,39 +1,40 @@
-﻿@model InventorySalesSystem.Models.ViewModels.PurchaseCreateViewModel
+@model InventorySalesSystem.Models.ViewModels.PurchaseCreateViewModel
 @{
     ViewData["Title"] = "New Purchase";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">New Purchase</h1>
-    <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">New Purchase</h1>
+        <p class="page-subtitle">Record a supplier restock. Completing the purchase will add stock.</p>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Back to List</a>
 </div>
 
-<form asp-action="Create" method="post" id="purchaseForm">
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+<form asp-action="Create" method="post" data-submit-once data-line-items data-price-field="UnitCost" data-grand-total-id="grandTotal">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger app-alert mb-3" role="alert"></div>
 
     <div class="card mb-3">
         <div class="card-header">Purchase Details</div>
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <label asp-for="SupplierId" class="form-label"></label>
-                    <select asp-for="SupplierId" asp-items="Model.Suppliers" class="form-select">
-                        <option value="">-- Select supplier --</option>
-                    </select>
-                    <span asp-validation-for="SupplierId" class="text-danger"></span>
-                </div>
-                <div class="col-md-4">
-                    <label asp-for="WarehouseId" class="form-label"></label>
-                    <select asp-for="WarehouseId" asp-items="Model.Warehouses" class="form-select">
-                        <option value="">-- Select warehouse --</option>
-                    </select>
-                    <span asp-validation-for="WarehouseId" class="text-danger"></span>
-                </div>
-                <div class="col-md-4">
-                    <label asp-for="PurchaseDate" class="form-label"></label>
-                    <input asp-for="PurchaseDate" class="form-control" type="date" />
-                    <span asp-validation-for="PurchaseDate" class="text-danger"></span>
-                </div>
+        <div class="card-body row g-3">
+            <div class="col-md-4">
+                <label asp-for="SupplierId" class="form-label"></label>
+                <select asp-for="SupplierId" asp-items="Model.Suppliers" class="form-select">
+                    <option value="">Select supplier</option>
+                </select>
+                <span asp-validation-for="SupplierId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="WarehouseId" class="form-label"></label>
+                <select asp-for="WarehouseId" asp-items="Model.Warehouses" class="form-select">
+                    <option value="">Select warehouse</option>
+                </select>
+                <span asp-validation-for="WarehouseId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PurchaseDate" class="form-label"></label>
+                <input asp-for="PurchaseDate" class="form-control" type="date" />
+                <span asp-validation-for="PurchaseDate" class="text-danger small"></span>
             </div>
         </div>
     </div>
@@ -41,18 +42,18 @@
     <div class="card mb-3">
         <div class="card-header d-flex justify-content-between align-items-center">
             <span>Line Items</span>
-            <button type="button" class="btn btn-sm btn-outline-primary" id="addLineBtn">Add Item</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="addLineBtn"><i class="bi bi-plus-lg me-1"></i>Add Item</button>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-bordered align-middle mb-0" id="linesTable">
-                    <thead class="table-light">
+                <table class="table align-middle mb-0" id="linesTable">
+                    <thead>
                         <tr>
-                            <th style="width:45%">Product</th>
-                            <th style="width:15%" class="text-end">Qty</th>
-                            <th style="width:20%" class="text-end">Unit Cost</th>
-                            <th style="width:15%" class="text-end">Line Total</th>
-                            <th style="width:5%"></th>
+                            <th style="min-width:220px;">Product</th>
+                            <th style="width:110px;" class="text-end">Qty</th>
+                            <th style="width:140px;" class="text-end">Unit Cost</th>
+                            <th style="width:140px;" class="text-end">Line Total</th>
+                            <th style="width:56px;"></th>
                         </tr>
                     </thead>
                     <tbody id="lineItemsBody">
@@ -60,25 +61,22 @@
                         {
                             <tr class="line-row">
                                 <td>
-                                    <select name="Items[@i].ProductId" class="form-select product-select">
-                                        <option value="">-- Select product --</option>
-                                        @foreach (var p in Model.Products)
-                                        {
-                                            <option value="@p.Value" selected="@(Model.Items[i].ProductId?.ToString() == p.Value)">@p.Text</option>
-                                        }
+                                    <select asp-for="Items[@i].ProductId" asp-items="Model.Products" class="form-select product-select">
+                                        <option value="">Select product</option>
                                     </select>
+                                    <span asp-validation-for="Items[@i].ProductId" class="text-danger small"></span>
                                 </td>
                                 <td>
-                                    <input name="Items[@i].Quantity" type="number" min="1" class="form-control text-end qty-input" value="@Model.Items[i].Quantity" />
+                                    <input asp-for="Items[@i].Quantity" type="number" min="1" class="form-control text-end qty-input" />
+                                    <span asp-validation-for="Items[@i].Quantity" class="text-danger small"></span>
                                 </td>
                                 <td>
-                                    <input name="Items[@i].UnitCost" type="number" min="0" step="0.01" class="form-control text-end cost-input" value="@Model.Items[i].UnitCost" />
+                                    <input asp-for="Items[@i].UnitCost" type="number" min="0" step="0.01" class="form-control text-end price-input" />
+                                    <span asp-validation-for="Items[@i].UnitCost" class="text-danger small"></span>
                                 </td>
-                                <td class="text-end">
-                                    <span class="line-total">0.00</span>
-                                </td>
+                                <td class="text-end text-numeric fw-semibold"><span class="line-total">$0.00</span></td>
                                 <td class="text-center">
-                                    <button type="button" class="btn btn-sm btn-outline-danger remove-line" title="Remove">&times;</button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-line" title="Remove row" aria-label="Remove row"><i class="bi bi-x-lg"></i></button>
                                 </td>
                             </tr>
                         }
@@ -86,7 +84,7 @@
                     <tfoot>
                         <tr>
                             <th colspan="3" class="text-end">Grand Total</th>
-                            <th class="text-end" id="grandTotal">0.00</th>
+                            <th class="text-end text-numeric" id="grandTotal">$0.00</th>
                             <th></th>
                         </tr>
                     </tfoot>
@@ -97,7 +95,7 @@
 
     <div class="d-flex gap-2">
         <button type="submit" class="btn btn-primary">Save Purchase</button>
-        <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
     </div>
 </form>
 
@@ -116,83 +114,15 @@
             <input name="__name__.Quantity" type="number" min="1" class="form-control text-end qty-input" value="1" />
         </td>
         <td>
-            <input name="__name__.UnitCost" type="number" min="0" step="0.01" class="form-control text-end cost-input" value="0.00" />
+            <input name="__name__.UnitCost" type="number" min="0" step="0.01" class="form-control text-end price-input" value="0.00" />
         </td>
-        <td class="text-end">
-            <span class="line-total">0.00</span>
-        </td>
+        <td class="text-end text-numeric fw-semibold"><span class="line-total">$0.00</span></td>
         <td class="text-center">
-            <button type="button" class="btn btn-sm btn-outline-danger remove-line" title="Remove">&times;</button>
+            <button type="button" class="btn btn-sm btn-outline-danger remove-line" title="Remove row" aria-label="Remove row"><i class="bi bi-x-lg"></i></button>
         </td>
     </tr>
 </template>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        (function () {
-            const body = document.getElementById('lineItemsBody');
-            const addBtn = document.getElementById('addLineBtn');
-            const template = document.getElementById('lineRowTemplate');
-            const grandTotalEl = document.getElementById('grandTotal');
-
-            function renumber() {
-                const rows = body.querySelectorAll('.line-row');
-                rows.forEach((row, idx) => {
-                    row.querySelectorAll('select, input').forEach(el => {
-                        const name = el.getAttribute('name');
-                        if (!name) return;
-                        el.setAttribute('name', name.replace(/Items\[\d+\]/, 'Items[' + idx + ']').replace('__name__', 'Items[' + idx + ']'));
-                    });
-                });
-            }
-
-            function recalc() {
-                let grand = 0;
-                body.querySelectorAll('.line-row').forEach(row => {
-                    const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
-                    const cost = parseFloat(row.querySelector('.cost-input').value) || 0;
-                    const total = qty * cost;
-                    row.querySelector('.line-total').textContent = total.toFixed(2);
-                    grand += total;
-                });
-                grandTotalEl.textContent = grand.toFixed(2);
-            }
-
-            addBtn.addEventListener('click', function () {
-                const clone = template.content.firstElementChild.cloneNode(true);
-                body.appendChild(clone);
-                renumber();
-                recalc();
-            });
-
-            body.addEventListener('click', function (e) {
-                if (e.target.closest('.remove-line')) {
-                    const rows = body.querySelectorAll('.line-row');
-                    if (rows.length <= 1) {
-                        // clear the only row instead of removing
-                        const row = rows[0];
-                        row.querySelectorAll('select').forEach(s => s.value = '');
-                        row.querySelector('.qty-input').value = 1;
-                        row.querySelector('.cost-input').value = '0.00';
-                        recalc();
-                        return;
-                    }
-                    e.target.closest('.line-row').remove();
-                    renumber();
-                    recalc();
-                }
-            });
-
-            body.addEventListener('input', function (e) {
-                if (e.target.classList.contains('qty-input') || e.target.classList.contains('cost-input')) {
-                    recalc();
-                }
-            });
-
-            // initial calc
-            renumber();
-            recalc();
-        })();
-    </script>
 }

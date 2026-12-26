@@ -2,82 +2,127 @@
     ViewData["Title"] = "Platform Overview";
 }
 
-<h1 class="h4 mb-3">Platform Overview</h1>
-
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card text-bg-primary">
-            <div class="card-body">
-                <div class="small">Total Shops</div>
-                <div class="h3 mb-0">@ViewBag.TotalShops</div>
-            </div>
-        </div>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Developer Dashboard</h1>
+        <p class="page-subtitle">Manage shops and platform users.</p>
     </div>
-    <div class="col-md-3">
-        <div class="card text-bg-success">
-            <div class="card-body">
-                <div class="small">Active Shops</div>
-                <div class="h3 mb-0">@ViewBag.ActiveShops</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-bg-secondary">
-            <div class="card-body">
-                <div class="small">Inactive Shops</div>
-                <div class="h3 mb-0">@ViewBag.InactiveShops</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card text-bg-dark">
-            <div class="card-body">
-                <div class="small">Total Users</div>
-                <div class="h3 mb-0">@ViewBag.TotalUsers</div>
-            </div>
-        </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-area="Admin" asp-controller="Shops" asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Shop</a>
+        <a asp-area="Admin" asp-controller="Users" asp-action="Create" class="btn btn-outline-primary btn-sm"><i class="bi bi-person-plus me-1"></i>New User</a>
     </div>
 </div>
 
-<div class="d-flex gap-2 mb-3">
-    <a asp-area="Admin" asp-controller="Shops" asp-action="Index" class="btn btn-primary btn-sm">Manage Shops</a>
-    <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="btn btn-outline-primary btn-sm">Manage Users</a>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="kpi-label mb-0">Total Shops</div>
+                    <i class="bi bi-shop text-muted-soft" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-value">@ViewBag.TotalShops</div>
+                <a asp-area="Admin" asp-controller="Shops" asp-action="Index" class="small">View shops</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="kpi-label mb-0">Active Shops</div>
+                    <i class="bi bi-check-circle text-success" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-value text-success">@ViewBag.ActiveShops</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="kpi-label mb-0">Inactive Shops</div>
+                    <i class="bi bi-pause-circle text-muted-soft" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-value text-muted-soft">@ViewBag.InactiveShops</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="kpi-label mb-0">Total Users</div>
+                    <i class="bi bi-people text-primary" aria-hidden="true"></i>
+                </div>
+                <div class="kpi-value">@ViewBag.TotalUsers</div>
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="small">View users</a>
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="card">
-    <div class="card-header">Shops</div>
-    <div class="table-responsive">
-        <table class="table table-sm table-hover mb-0">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Phone</th>
-                    <th>Users</th>
-                    <th>Status</th>
-                    <th class="text-end">Created</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var shop in (List<InventorySalesSystem.Models.ViewModels.ShopViewModel>)ViewBag.Shops)
-                {
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Shops</span>
+        <a asp-area="Admin" asp-controller="Shops" asp-action="Index" class="small">View all</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
                     <tr>
-                        <td>@shop.Name</td>
-                        <td>@shop.Phone</td>
-                        <td class="text-end">@shop.UserCount</td>
-                        <td>
-                            @if (shop.IsActive)
-                            {
-                                <span class="badge bg-success">Active</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">Inactive</span>
-                            }
-                        </td>
-                        <td class="text-end">@shop.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th class="text-end">Users</th>
+                        <th>Status</th>
+                        <th class="text-end">Created</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @{
+                        var shops = (List<InventorySalesSystem.Models.ViewModels.ShopViewModel>)ViewBag.Shops;
+                    }
+                    @if (!shops.Any())
+                    {
+                        <tr>
+                            <td colspan="5">
+                                @{
+                                    ViewData["EmptyTitle"] = "No shops yet";
+                                    ViewData["EmptyMessage"] = "Onboard your first shop to get started.";
+                                    ViewData["EmptyActionText"] = "Create Shop";
+                                    ViewData["EmptyActionArea"] = "Admin";
+                                    ViewData["EmptyActionController"] = "Shops";
+                                    ViewData["EmptyActionAction"] = "Create";
+                                }
+                                <partial name="_EmptyState" />
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var shop in shops)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@shop.Name</td>
+                                <td class="text-muted-soft">@(string.IsNullOrWhiteSpace(shop.Phone) ? "-" : shop.Phone)</td>
+                                <td class="text-end text-numeric">@shop.UserCount</td>
+                                <td>
+                                    @if (shop.IsActive)
+                                    {
+                                        <span class="status-pill status-active">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-pill status-inactive">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-end text-muted-soft">@shop.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>

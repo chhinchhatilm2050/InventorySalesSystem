@@ -91,22 +91,34 @@ Open the URL shown in terminal (example: `http://localhost:5xxx`).
     - create `PURCHASE` inventory movement records
   - Completion runs in a database transaction.
 
-## Order & Salse Flow
+#### Orders (Customer Orders)
+- **Orders List** (`/Orders`): view orders and status.
+- **Create Order** (`/Orders/Create`): select customer, add dynamic product lines, save as `Pending`.
+- **Order Details** (`/Orders/Details/{id}`): review lines, **Cancel** order, or **Convert to Sale**.
 
-- **Orders (Shopkeeper)**
-  - `/Orders` list, create, details, cancel (scoped to current shop).
-  - Customer order with dynamic line items and status flow (`Pending`, `Confirmed`, `Completed`, `Cancelled`).
-- **Sales (Shopkeeper)**
-  - `/Sales` list, create direct sale, details/printable receipt (scoped to current shop).
-  - Walk-in/customer sale with warehouse, line items, discount.
-  - Stock validation, inventory deduction, and `SALE` movement logging in a transaction.
-- **Order to Sale Conversion**
-  - Convert from `/Orders/Details/{id}` by selecting a fulfilling warehouse.
-  - Create sale + sale details linked to order, deduct stock, log movements, mark order `Completed`.
-- **Shop Dashboard & Final Polish**
-  - Shop dashboard KPI cards (total products, low stock, today's sales, pending orders).
-  - Recent stock movements summary on dashboard.
-  - Final role-based navigation polish and end-to-end verification.
+#### Sales (Outbound)
+- **Sales List** (`/Sales`): view sales.
+- **Create Sale** (`/Sales/Create`): walk-in or customer sale with warehouse, dynamic line items, and discount.
+  - Validates stock, deducts `Inventories`, and logs `SALE` movements in a transaction.
+- **Sale Details** (`/Sales/Details/{id}`): printable receipt view.
+
+#### Convert Order to Sale
+- From `/Orders/Details/{id}`, choose a fulfilling warehouse in the same shop.
+- Creates `Sales` + `SaleDetails` linked to the order, deducts stock, logs `SALE` movements, and marks the order `Completed`.
+
+#### Shop Dashboard (`/`)
+- KPI cards: Total Products, Low Stock Items, Today's Sales, Pending Orders.
+- Low-stock alerts and recent stock movements scoped to the active shop.
+
+#### Self-Service Shop Registration (`/Account/Register`)
+- Creates a new `Shop` and its initial `ShopOwner` account in one transaction, then redirects to `/Account/Login`.
+- Note: `DeveloperAdmin` accounts cannot be created from the UI; seed the first one directly in `Users` (`Role = 'DeveloperAdmin'`, `ShopId = NULL`, Identity-hashed password).
+
+## Features To Complete (Phase 11–14 UI Polish)
+
+- Design system theme (`wwwroot/css/site.css`), redesigned navbar/footer, `_Alerts.cshtml`, `_EmptyState.cshtml`.
+- UI polish for dashboards, master setup lists, inventory views, create/edit forms, transaction forms, details/receipts, and auth pages.
+- Full responsive and print verification.
 
 ## Notes
 

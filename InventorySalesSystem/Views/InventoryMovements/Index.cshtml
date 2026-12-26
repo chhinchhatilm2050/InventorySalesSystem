@@ -3,88 +3,127 @@
     ViewData["Title"] = "Stock Movements";
 }
 
-<h1 class="h3 mb-3">Stock Movements</h1>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Stock Movements</h1>
+        <p class="page-subtitle">Read-only audit log of stock changes for this shop.</p>
+    </div>
+    <a asp-controller="Inventories" asp-action="Adjust" class="btn btn-outline-primary btn-sm"><i class="bi bi-sliders2 me-1"></i>Adjust Stock</a>
+</div>
 
-<form method="get" class="row g-2 align-items-end mb-3">
-    <div class="col-sm-6 col-md-4 col-xl-3">
-        <label class="form-label mb-1" for="productId">Product</label>
-        <select id="productId" name="productId" class="form-select" asp-items="Model.Products">
-            <option value="">All products</option>
-        </select>
+<div class="card mb-3">
+    <div class="card-body filter-bar">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-sm-6 col-md-4 col-xl-3">
+                <label class="form-label" for="productId">Product</label>
+                <select id="productId" name="productId" class="form-select" asp-items="Model.Products">
+                    <option value="">All products</option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-4 col-xl-3">
+                <label class="form-label" for="warehouseId">Warehouse</label>
+                <select id="warehouseId" name="warehouseId" class="form-select" asp-items="Model.Warehouses">
+                    <option value="">All warehouses</option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-4 col-xl-2">
+                <label class="form-label" for="movementType">Type</label>
+                <select id="movementType" name="movementType" class="form-select" asp-items="Model.MovementTypes">
+                    <option value="">All types</option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-4 col-xl-2">
+                <label class="form-label" for="fromDate">From</label>
+                <input id="fromDate" name="fromDate" type="date" class="form-control" value="@Model.FromDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-sm-6 col-md-4 col-xl-2">
+                <label class="form-label" for="toDate">To</label>
+                <input id="toDate" name="toDate" type="date" class="form-control" value="@Model.ToDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">Filter</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+            </div>
+        </form>
+        <form data-table-filter="movementsTable" class="row g-2 align-items-end mt-3 pt-3 border-top">
+            <div class="col-sm-6 col-md-4">
+                <label class="form-label" for="movementSearch">Quick search</label>
+                <input id="movementSearch" data-filter-input class="form-control" placeholder="Product, warehouse, reference, or notes" />
+            </div>
+            <div class="col-auto">
+                <button type="reset" class="btn btn-outline-secondary">Clear</button>
+            </div>
+        </form>
     </div>
-    <div class="col-sm-6 col-md-4 col-xl-3">
-        <label class="form-label mb-1" for="warehouseId">Warehouse</label>
-        <select id="warehouseId" name="warehouseId" class="form-select" asp-items="Model.Warehouses">
-            <option value="">All warehouses</option>
-        </select>
-    </div>
-    <div class="col-sm-6 col-md-4 col-xl-2">
-        <label class="form-label mb-1" for="movementType">Type</label>
-        <select id="movementType" name="movementType" class="form-select" asp-items="Model.MovementTypes">
-            <option value="">All types</option>
-        </select>
-    </div>
-    <div class="col-sm-6 col-md-4 col-xl-2">
-        <label class="form-label mb-1" for="fromDate">From</label>
-        <input id="fromDate" name="fromDate" type="date" class="form-control" value="@Model.FromDate?.ToString("yyyy-MM-dd")" />
-    </div>
-    <div class="col-sm-6 col-md-4 col-xl-2">
-        <label class="form-label mb-1" for="toDate">To</label>
-        <input id="toDate" name="toDate" type="date" class="form-control" value="@Model.ToDate?.ToString("yyyy-MM-dd")" />
-    </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-outline-primary">Filter</button>
-        <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
-    </div>
-</form>
+</div>
 
-<div class="table-responsive">
-    <table class="table table-hover align-middle">
-        <thead class="table-light">
-            <tr>
-                <th>Date</th>
-                <th>Product</th>
-                <th>Warehouse</th>
-                <th>Type</th>
-                <th class="text-end">Quantity</th>
-                <th>Reference</th>
-                <th>Notes</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (!Model.Movements.Any())
-            {
-                <tr>
-                    <td colspan="7" class="text-center text-muted py-4">No stock movements found.</td>
-                </tr>
-            }
-            else
-            {
-                foreach (var item in Model.Movements)
-                {
-                    var positive = item.QuantityDelta > 0;
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table id="movementsTable" class="table table-hover align-middle mb-0">
+                <thead>
                     <tr>
-                        <td>@item.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
-                        <td>@(item.Product?.Name ?? "—")</td>
-                        <td>@(item.Warehouse?.Name ?? "—")</td>
-                        <td><span class="badge bg-secondary">@item.MovementType</span></td>
-                        <td class="text-end @(positive ? "text-success" : "text-danger")">
-                            @(positive ? "+" : "")@item.QuantityDelta
-                        </td>
-                        <td>
-                            @if (item.ReferenceId.HasValue)
-                            {
-                                @($"{item.ReferenceType ?? "Ref"} #{item.ReferenceId}")
-                            }
-                            else
-                            {
-                                <span class="text-muted">—</span>
-                            }
-                        </td>
-                        <td>@(string.IsNullOrWhiteSpace(item.Notes) ? "—" : item.Notes)</td>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Warehouse</th>
+                        <th>Type</th>
+                        <th class="text-end">Delta</th>
+                        <th>Reference</th>
+                        <th>Notes</th>
                     </tr>
-                }
-            }
-        </tbody>
-    </table>
+                </thead>
+                <tbody>
+                    @if (!Model.Movements.Any())
+                    {
+                        <tr>
+                            <td colspan="7">
+                                @{
+                                    ViewData["EmptyTitle"] = "No stock movements found";
+                                    ViewData["EmptyMessage"] = "Purchases, sales, and stock adjustments will appear here.";
+                                }
+                                <partial name="_EmptyState" />
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model.Movements)
+                        {
+                            var positive = item.QuantityDelta >= 0;
+                            var typeClass = item.MovementType switch
+                            {
+                                "PURCHASE" => "status-completed",
+                                "SALE" => "status-confirmed",
+                                "ADJUSTMENT" => "status-pending",
+                                _ => "status-inactive"
+                            };
+                            <tr data-search="@(item.Product?.Name) @(item.Warehouse?.Name) @(item.MovementType) @(item.ReferenceType) @(item.ReferenceId) @(item.Notes)">
+                                <td class="text-muted-soft">@item.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                                <td class="fw-semibold">@(item.Product?.Name ?? "-")</td>
+                                <td>@(item.Warehouse?.Name ?? "-")</td>
+                                <td><span class="status-pill @typeClass">@item.MovementType</span></td>
+                                <td class="text-end text-numeric @(positive ? "text-success" : "text-danger") fw-semibold">
+                                    <i class="bi @(positive ? "bi-arrow-up-right" : "bi-arrow-down-right") me-1" aria-hidden="true"></i>@(positive ? "+" : "")@item.QuantityDelta
+                                </td>
+                                <td>
+                                    @if (item.ReferenceId.HasValue)
+                                    {
+                                        @($"{item.ReferenceType ?? "Ref"} #{item.ReferenceId}")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted-soft">-</span>
+                                    }
+                                </td>
+                                <td class="text-muted-soft">@(string.IsNullOrWhiteSpace(item.Notes) ? "-" : item.Notes)</td>
+                            </tr>
+                        }
+                        <tr data-filter-empty hidden>
+                            <td colspan="7" class="text-center text-muted py-4">No matching stock movements.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
